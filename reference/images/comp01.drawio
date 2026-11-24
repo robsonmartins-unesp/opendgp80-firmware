@@ -1,0 +1,115 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0">
+  <diagram id="dgp80-opendgp80-map" name="Comparação de Memória">
+    <mxGraphModel dx="1285" dy="468" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_dgp80" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;" value="DGP-80 Original" vertex="1">
+          <mxGeometry height="30" width="160" x="150" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="title_opendgp80" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=16;" value="OpenDGP-80" vertex="1">
+          <mxGeometry height="30" width="160" x="450" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="dgp_eprom" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="EPROM&lt;br&gt;(4 KB)" vertex="1">
+          <mxGeometry height="50" width="160" x="150" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="dgp_exp1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=0;dashed=1;" value="(expansão)" vertex="1">
+          <mxGeometry height="50" width="160" x="150" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="dgp_ram" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="RAM&lt;br&gt;(2 KB)" vertex="1">
+          <mxGeometry height="30" width="160" x="150" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="dgp_unmap1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#b3b3b3;fontStyle=0;fontColor=#999999;" value="(não mapeado)" vertex="1">
+          <mxGeometry height="30" width="160" x="150" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="dgp_exp2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=0;dashed=1;" value="(expansão)" vertex="1">
+          <mxGeometry height="100" width="160" x="150" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="dgp_unmap2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#b3b3b3;fontStyle=0;fontColor=#999999;" value="(não mapeado)" vertex="1">
+          <mxGeometry height="140" width="160" x="150" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_0000" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;verticalAlign=middle;" value="0000" vertex="1">
+          <mxGeometry height="10" width="40" x="100" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_0FFF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="0FFF" vertex="1">
+          <mxGeometry height="20" width="40" x="100" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_1000" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;verticalAlign=middle;" value="1000" vertex="1">
+          <mxGeometry height="10" width="40" x="100" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_1FFF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="1FFF" vertex="1">
+          <mxGeometry height="20" width="40" x="100" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_2000" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;verticalAlign=middle;" value="2000" vertex="1">
+          <mxGeometry height="10" width="40" x="100" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_27FF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;verticalAlign=middle;" value="27FF" vertex="1">
+          <mxGeometry height="10" width="40" x="100" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_2800" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;verticalAlign=middle;" value="2800" vertex="1">
+          <mxGeometry height="10" width="40" x="100" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_2FFF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;verticalAlign=middle;" value="2FFF" vertex="1">
+          <mxGeometry height="10" width="40" x="100" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_3000" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;verticalAlign=middle;" value="3000" vertex="1">
+          <mxGeometry height="10" width="40" x="100" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_7FFF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="7FFF" vertex="1">
+          <mxGeometry height="20" width="40" x="100" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_8000" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;verticalAlign=middle;" value="8000" vertex="1">
+          <mxGeometry height="10" width="40" x="100" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_dgp_FFFF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="FFFF" vertex="1">
+          <mxGeometry height="20" width="40" x="100" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="odgp_eeprom" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" value="EEPROM&lt;br&gt;(8 KB)" vertex="1">
+          <mxGeometry height="100" width="160" x="450" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="odgp_ram" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="RAM&lt;br&gt;(32 KB)" vertex="1">
+          <mxGeometry height="210" width="160" x="450" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="odgp_exp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=0;dashed=1;" value="(expansão)" vertex="1">
+          <mxGeometry height="90" width="160" x="450" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_odgp_0000" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="0000" vertex="1">
+          <mxGeometry height="20" width="40" x="400" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_odgp_1FFF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="1FFF" vertex="1">
+          <mxGeometry height="20" width="40" x="400" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_odgp_2000" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="2000" vertex="1">
+          <mxGeometry height="20" width="40" x="400" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_odgp_9FFF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="9FFF" vertex="1">
+          <mxGeometry height="20" width="40" x="400" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_odgp_A000" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="A000" vertex="1">
+          <mxGeometry height="20" width="40" x="400" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="guide1" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;dashed=1;strokeColor=#cccccc;endArrow=none;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="310" y="200" as="sourcePoint" />
+            <mxPoint x="450" y="200" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="guide2" edge="1" parent="1" source="lbl_odgp_FFFF" style="edgeStyle=none;rounded=0;html=1;dashed=1;strokeColor=#cccccc;endArrow=none;exitX=1;exitY=1;exitDx=0;exitDy=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="310" y="500" as="sourcePoint" />
+            <mxPoint x="450" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6kUjTwolV8i2S8YAQ47k-1" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;dashed=1;strokeColor=#cccccc;endArrow=none;entryX=0;entryY=1;entryDx=0;entryDy=0;" target="lbl_odgp_FFFF" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="310" y="500" as="sourcePoint" />
+            <mxPoint x="450" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_odgp_FFFF" parent="1" style="text;fontFamily=Courier New;fontSize=12;align=right;" value="FFFF" vertex="1">
+          <mxGeometry height="20" width="40" x="400" y="480" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

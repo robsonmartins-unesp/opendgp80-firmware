@@ -1,0 +1,40 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0">
+  <diagram id="dgp80-display" name="Displays DGP-80">
+    <mxGraphModel dx="891" dy="325" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="disp_addr_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=light-dark(#1A1A1A,#512D2B);strokeColor=light-dark(#000000, #d7817e);fontStyle=1;fontSize=28;fontFamily=Courier New;align=center;verticalAlign=middle;fontColor=light-dark(#eb0000, #ededed);" value="&lt;font face=&quot;Orbitron&quot; data-font-src=&quot;https://fonts.googleapis.com/css?family=Orbitron&quot;&gt;8&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="45" x="80" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="disp_addr_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=light-dark(#1A1A1A,#512D2B);strokeColor=light-dark(#000000, #d7817e);fontStyle=1;fontSize=28;fontFamily=Orbitron;align=center;verticalAlign=middle;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DOrbitron;fontColor=light-dark(#eb0000, #ededed);" value="8" vertex="1">
+          <mxGeometry height="70" width="45" x="135" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="disp_addr_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=light-dark(#1A1A1A,#512D2B);strokeColor=light-dark(#000000, #d7817e);fontStyle=1;fontSize=28;fontFamily=Orbitron;align=center;verticalAlign=middle;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DOrbitron;fontColor=light-dark(#eb0000, #ededed);" value="8" vertex="1">
+          <mxGeometry height="70" width="45" x="190" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="disp_addr_4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=light-dark(#1A1A1A,#512D2B);strokeColor=light-dark(#000000, #d7817e);fontStyle=1;fontSize=28;fontFamily=Orbitron;align=center;verticalAlign=middle;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DOrbitron;fontColor=light-dark(#eb0000, #ededed);" value="8" vertex="1">
+          <mxGeometry height="70" width="45" x="245" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="disp_data_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=light-dark(#1A1A1A,#512D2B);strokeColor=light-dark(#000000, #d7817e);fontStyle=1;fontSize=28;fontFamily=Orbitron;align=center;verticalAlign=middle;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DOrbitron;fontColor=light-dark(#eb0000, #ededed);" value="8" vertex="1">
+          <mxGeometry height="70" width="45" x="340" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="disp_data_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=light-dark(#1A1A1A,#512D2B);strokeColor=light-dark(#000000, #d7817e);fontStyle=1;fontSize=28;fontFamily=Orbitron;align=center;verticalAlign=middle;fontSource=https%3A%2F%2Ffonts.googleapis.com%2Fcss%3Ffamily%3DOrbitron;fontColor=light-dark(#eb0000, #ededed);" value="8" vertex="1">
+          <mxGeometry height="70" width="45" x="395" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="brace_addr" parent="1" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;labelBackgroundColor=none;direction=north;strokeWidth=2;strokeColor=#666666;" value="" vertex="1">
+          <mxGeometry height="20" width="210" x="80" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_addr" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;" value="ENDEREÇO" vertex="1">
+          <mxGeometry height="20" width="110" x="130" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="brace_data" parent="1" style="shape=curlyBracket;whiteSpace=wrap;html=1;rounded=1;labelBackgroundColor=none;direction=north;strokeWidth=2;strokeColor=#666666;" value="" vertex="1">
+          <mxGeometry height="20" width="100" x="340" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_data" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=12;" value="DADO" vertex="1">
+          <mxGeometry height="20" width="80" x="350" y="165" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

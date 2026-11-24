@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0">
+  <diagram id="dgp80-keypad" name="Teclado DGP-80">
+    <mxGraphModel dx="1542" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="btn_reset" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;arcSize=20;gradientColor=#b3b3b3;" value="RESET" vertex="1">
+          <mxGeometry height="50" width="140" x="260" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_C" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="DSP&lt;br&gt;&lt;b&gt;C&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="100" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_D" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="INC&lt;br&gt;&lt;b&gt;D&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="180" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_E" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="DEC&lt;br&gt;&lt;b&gt;E&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="260" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_F" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="EXEC&lt;br&gt;&lt;b&gt;F&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="340" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="XRG&#39;&lt;br&gt;&lt;b&gt;8&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="100" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="SUB&lt;br&gt;&lt;b&gt;9&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="180" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_A" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="XRG&lt;br&gt;&lt;b&gt;A&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="260" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_B" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="INS&lt;br&gt;&lt;b&gt;B&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="340" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="SP&lt;br&gt;&lt;b&gt;4&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="100" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="PC&lt;br&gt;&lt;b&gt;5&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="180" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="IN&lt;br&gt;&lt;b&gt;6&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="260" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="OUT&lt;br&gt;&lt;b&gt;7&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="340" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_0" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="HL&lt;br&gt;&lt;b&gt;0&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="100" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="IX&lt;br&gt;&lt;b&gt;1&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="180" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="IY&lt;br&gt;&lt;b&gt;2&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="260" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="btn_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;gradientColor=#b3b3b3;" value="IR&lt;br&gt;&lt;b&gt;3&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="60" x="340" y="360" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

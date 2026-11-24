@@ -1,0 +1,194 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0">
+  <diagram id="dgp80-eprom-ram" name="Mapeamento EPROM-RAM">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== QUADRANTE 1: DE = 0000 ==================== -->
+        <mxCell id="lbl_eprom1" value="EPROM" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="110" y="50" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_ram1" value="RAM" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="50" width="40" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Blocos EPROM 1 -->
+        <mxCell id="eprom1_shade" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="100" y="80" width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="eprom1_empty" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="100" y="120" width="60" height="120" as="geometry" />
+        </mxCell>
+        
+        <!-- Blocos RAM 1 -->
+        <mxCell id="ram1_shade" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="270" y="80" width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ram1_empty" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="270" y="120" width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Seta 1 -->
+        <mxCell id="edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=2;" edge="1" parent="1" source="eprom1_shade" target="ram1_shade">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Endereços 1 -->
+        <mxCell id="a1_0000" value="0000" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="70" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a1_03FF" value="03FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="110" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a1_0FFF" value="0FFF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="230" width="40" height="20" as="geometry" /></mxCell>
+        
+        <mxCell id="a1_2000" value="2000" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="230" y="70" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a1_23FF" value="23FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="230" y="110" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a1_27FF" value="27FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="230" y="150" width="40" height="20" as="geometry" /></mxCell>
+        
+        <!-- Legenda 1 -->
+        <mxCell id="leg1" value="[ DE = 0000 ]" style="text;fontFamily=Courier New;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="150" y="270" width="120" height="20" as="geometry" />
+        </mxCell>
+
+
+        <!-- ==================== QUADRANTE 2: DE = 0400 ==================== -->
+        <mxCell id="lbl_eprom2" value="EPROM" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="50" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_ram2" value="RAM" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="630" y="50" width="40" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Blocos EPROM 2 -->
+        <mxCell id="eprom2_e1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="450" y="80" width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="eprom2_shade" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="450" y="120" width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="eprom2_e2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="450" y="160" width="60" height="80" as="geometry" />
+        </mxCell>
+        
+        <!-- Blocos RAM 2 -->
+        <mxCell id="ram2_shade" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="620" y="80" width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ram2_empty" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="620" y="120" width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Seta 2 -->
+        <mxCell id="edge2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="eprom2_shade" target="ram2_shade">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Endereços 2 -->
+        <mxCell id="a2_0000" value="0000" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="410" y="70" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a2_0400" value="0400" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="410" y="110" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a2_07FF" value="07FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="410" y="150" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a2_0FFF" value="0FFF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="410" y="230" width="40" height="20" as="geometry" /></mxCell>
+        
+        <mxCell id="a2_2000" value="2000" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="580" y="70" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a2_23FF" value="23FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="580" y="110" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a2_27FF" value="27FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="580" y="150" width="40" height="20" as="geometry" /></mxCell>
+        
+        <!-- Legenda 2 -->
+        <mxCell id="leg2" value="[ DE = 0400 ]" style="text;fontFamily=Courier New;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="500" y="270" width="120" height="20" as="geometry" />
+        </mxCell>
+
+
+        <!-- ==================== QUADRANTE 3: DE = 0800 ==================== -->
+        <mxCell id="lbl_eprom3" value="EPROM" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="110" y="340" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_ram3" value="RAM" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="340" width="40" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Blocos EPROM 3 -->
+        <mxCell id="eprom3_e1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="100" y="370" width="60" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="eprom3_shade" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="100" y="450" width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="eprom3_e2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="100" y="490" width="60" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Blocos RAM 3 -->
+        <mxCell id="ram3_shade" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="270" y="370" width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ram3_empty" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="270" y="410" width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Seta 3 -->
+        <mxCell id="edge3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="eprom3_shade" target="ram3_shade">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Endereços 3 -->
+        <mxCell id="a3_0000" value="0000" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="360" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a3_0800" value="0800" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="440" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a3_0BFF" value="0BFF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="480" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a3_0FFF" value="0FFF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="520" width="40" height="20" as="geometry" /></mxCell>
+        
+        <mxCell id="a3_2000" value="2000" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="230" y="360" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a3_23FF" value="23FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="230" y="400" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a3_27FF" value="27FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="230" y="440" width="40" height="20" as="geometry" /></mxCell>
+        
+        <!-- Legenda 3 -->
+        <mxCell id="leg3" value="[ DE = 0800 ]" style="text;fontFamily=Courier New;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="150" y="560" width="120" height="20" as="geometry" />
+        </mxCell>
+
+
+        <!-- ==================== QUADRANTE 4: DE = 0C00 ==================== -->
+        <mxCell id="lbl_eprom4" value="EPROM" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="340" width="40" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lbl_ram4" value="RAM" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="630" y="340" width="40" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- Blocos EPROM 4 -->
+        <mxCell id="eprom4_e1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="450" y="370" width="60" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="eprom4_shade" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="450" y="490" width="60" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Blocos RAM 4 -->
+        <mxCell id="ram4_shade" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="620" y="370" width="60" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ram4_empty" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="620" y="410" width="60" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Seta 4 -->
+        <mxCell id="edge4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="eprom4_shade" target="ram4_shade">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Endereços 4 -->
+        <mxCell id="a4_0000" value="0000" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="410" y="360" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a4_0C00" value="0C00" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="410" y="480" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a4_0FFF" value="0FFF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="410" y="520" width="40" height="20" as="geometry" /></mxCell>
+        
+        <mxCell id="a4_2000" value="2000" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="580" y="360" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a4_23FF" value="23FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="580" y="400" width="40" height="20" as="geometry" /></mxCell>
+        <mxCell id="a4_27FF" value="27FF" style="text;fontFamily=Courier New;fontSize=12;" vertex="1" parent="1"><mxGeometry x="580" y="440" width="40" height="20" as="geometry" /></mxCell>
+        
+        <!-- Legenda 4 -->
+        <mxCell id="leg4" value="[ DE = 0C00 ]" style="text;fontFamily=Courier New;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="500" y="560" width="120" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

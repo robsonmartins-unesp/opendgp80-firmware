@@ -1,0 +1,64 @@
+OpenDGP-80 Project License
+
+This repository contains both hardware designs and software. 
+Different licenses apply to different parts of this project.
+
+===============================================================================
+1. SOFTWARE, FIRMWARE AND SOURCE CODE
+===============================================================================
+All software, firmware source code (.asm), and scripts are licensed under 
+the MIT License, provided below.
+
+MIT License
+
+Copyright (c) 2026 OpenDGP-80 Project Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+===============================================================================
+2. HARDWARE DESIGNS
+===============================================================================
+All hardware designs, including but not limited to KiCad schematics, PCB 
+layouts, and associated documentation (located primarily in the `/hardware` 
+directory), are licensed under the CERN Open Hardware Licence Version 2 - 
+Permissive (CERN-OHL-P v2).
+
+You can obtain a copy of the CERN-OHL-P v2 license at: 
+https://ohwr.org/cern_ohl_p_v2.txt
+
+===============================================================================
+3. DOCUMENTATION
+===============================================================================
+All documentation (text, diagrams, explanatory materials, guides, etc.) is
+licensed under the Creative Commons Attribution (CC BY) 4.0 International License
+
+You may share and adapt the documentation for any purpose, including commercially,
+provided appropriate credit is given.
+
+You can obtain a copy of the CC BY 4.0 license at: 
+https://creativecommons.org/licenses/by/4.0/
+
+===============================================================================
+4. HISTORICAL REFERENCE MATERIALS
+===============================================================================
+Materials located in the `/reference` directory (including original manuals, 
+original firmware binaries, and historical photographs) are NOT covered by 
+these licenses. They remain the intellectual property of their respective 
+copyright holders. Please refer to the specific license in 
+`/reference/LICENSE` for details on their use.

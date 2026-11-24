@@ -1,0 +1,30 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0">
+  <diagram id="dgp80-flow" name="Fluxograma">
+    <mxGraphModel dx="1285" dy="468" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="edge_in" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="decision" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="40" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="decision" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" value="DECISÃO&lt;br&gt;?" vertex="1">
+          <mxGeometry height="80" width="120" x="200" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_yes" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;verticalAlign=bottom;" value="Sim">
+          <mxGeometry relative="1" x="-0.377" y="14" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="260" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_no" edge="1" parent="1" source="decision" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;verticalAlign=bottom;" value="Não">
+          <mxGeometry relative="1" x="-0.6639" y="1" as="geometry">
+            <mxPoint as="offset" />
+            <mxPoint x="400" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
