@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------------------
+# OpenDGP-80
+#
+# Author: Robson Martins (2026)
+#
+# This project uses multiple open-source licenses:
+# Hardware under CERN-OHL-P v2.0.
+# Firmware under MIT.
+# Documentation under CC BY 4.0.
+# ---------------------------------------------------------------------------
+# .gitignore
+
+build/
+*.bin
+*.lis
+*.sym
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
