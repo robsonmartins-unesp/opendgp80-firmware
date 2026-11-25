@@ -12,8 +12,8 @@
 
 [project]
 name = "opendgp-80"
-version = "0.1.0"
-description = "OpenDGP-80 Monitor Program bootstrap harness"
+version = "1.0.0"
+description = "OpenDGP-80 Monitor Program"
 requires-python = ">=3.10"
 
 [project.dependencies]

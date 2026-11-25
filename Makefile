@@ -12,15 +12,14 @@
 
 PYTHON ?= .venv/bin/python
 ASM ?= z80asm
+BUILD_DIR ?= build
+SOURCE_DIR ?= src
 
-.PHONY: setup build test lint clean
-
-setup:
-	$(PYTHON) -m pip install -r requirements.txt
+.PHONY: build test lint clean setup
 
 build:
-	mkdir -p build
-	$(ASM) -o build/odgp80.bin src/odgp80.asm
+	mkdir -p $(BUILD_DIR)
+	$(ASM) -l -L -o $(BUILD_DIR)/odgp80.bin $(SOURCE_DIR)/odgp80.asm 2> $(BUILD_DIR)/odgp80.lst
 
 test: build
 	$(PYTHON) -m pytest
@@ -30,4 +29,7 @@ lint:
 	$(PYTHON) -m ruff format --check
 
 clean:
-	rm -rf build/ .pytest_cache .ruff_cache
+	rm -rf $(BUILD_DIR) .pytest_cache .ruff_cache
+
+setup:
+	$(PYTHON) -m pip install -r requirements.txt

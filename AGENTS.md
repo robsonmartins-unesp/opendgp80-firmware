@@ -39,12 +39,43 @@ with code 0 and no warnings/errors (see "Rule of Closure").
 - `prompts/`: Prompts, specs and tasks for AI agents.
 - `reference/`: Pre-existing project reference documentation.
 
+## Mandatory rules
+
+- Do not modify data in reference files.
+- Do not add dependencies without justification and approval.
+- Do not remove tests to make changes pass.
+- Always present a plan before making significant changes.
+
+## Protected files and directories
+
+- `reference/`: reference material.
+- `.env`: files containing local configurations.
+- Files containing confidential data and passwords.
+
+## Workflow
+
+1. Identify the task objective.
+2. Consult the relevant specifications.
+3. Consult reference material.
+4. Inspect existing code and tests.
+5. Plan the necessary changes.
+6. Modify only the necessary files and/or snippets.
+7. Run the relevant tests.
+8. Update the relevant documentation.
+9. Report results and limitations.
+
 ## Code conventions
 
 - All files whose extension matches those listed in "File headers" must keep
   the indicated headers, preserved across modifications.
 - Languages: code, labels, variables, docstrings and code comments in English.
   Agent chats may be in Portuguese/Brazil.
+- Use `snake_case` in Python. Adopt descriptive names.
+- Keep functions and methods small and cohesive.
+- Validate input data in Python.
+- Check both valid and invalid cases in tests.
+- Do not declare success without validation evidence.
+- Maintain the existing assembly writing style, including subroutine and label names.
 
 ## File headers
 
@@ -86,8 +117,25 @@ using `#` line comments (except Markdown `.md`, `.clinerules`):
 - Every change in the tester or fixtures in `tests/*.py` must be reflected in
   `doc/python_tester.md` (and its translation
   `doc/python_tester-pt_BR.md`).
+- Always keep documentation updated when changing code.
+- Update specifications when requirements change.
+
+## Dependency policy
+
+- Justify new dependencies.
+- Prefer already available libraries.
+- Do not install packages without explicit authorization.
 
 ## Rule of closure
 
 Never conclude a task without `make test` and `make lint` returning a clean
 exit code (`0`) with no warnings or errors.
+
+## Final response
+
+- Always report:
+  - Summary of changes.
+  - Modified files.
+  - Executed tests and results.
+  - Risks, limitations, and assumptions.
+  - Necessary next steps.
