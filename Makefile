@@ -22,7 +22,7 @@ build:
 	$(ASM) -l -L -o $(BUILD_DIR)/odgp80.bin $(SOURCE_DIR)/odgp80.asm 2> $(BUILD_DIR)/odgp80.lst
 
 test: build
-	$(PYTHON) -m pytest
+	$(PYTHON) -m pytest -s
 
 lint:
 	$(PYTHON) -m ruff check

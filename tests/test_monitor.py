@@ -10,8 +10,7 @@
 # ---------------------------------------------------------------------------
 # test_monitor.py
 
-"""pytest suite for the OpenDGP-80 Monitor Program (reengineered from the
-original DGP-80 source).
+"""pytest suite for the OpenDGP-80 Monitor Program.
 
 Validates that the compiled :file:`src/odgp80.asm` binary:
 - assembles without errors (via ``make build``);
@@ -41,6 +40,9 @@ from odgp80_emu import (
     PORT_DISPLAY_DATA,
     PORT_DISPLAY_SCAN_KEYBOARD,
     OpenDGP80Emulator,
+    collect_executed_addresses,
+    generate_coverage_report,
+    parse_lst,
 )
 
 BIN_PATH = Path(__file__).resolve().parent.parent / "build" / "odgp80.bin"
@@ -139,3 +141,26 @@ def test_max_steps_prevents_runaway(emulator: OpenDGP80Emulator) -> None:
 
     assert emulator.halted is False
     assert events & emulator.machine._TICKS_LIMIT_HIT
+
+
+def test_coverage_report(emulator: OpenDGP80Emulator) -> None:
+    """Collect ROM execution coverage and print a report to stdout.
+
+    The report is printed on every ``make test`` run so developers can see
+    which monitor addresses are (not) exercised by the test suite.
+    """
+    binary = BIN_PATH.read_bytes()
+    emulator.load_binary(binary, base_address=ADDR_START)
+
+    lst_path = BIN_PATH.with_suffix(".lst")
+    assert lst_path.is_file(), f"Missing list file: {lst_path} (run 'make build')"
+
+    entries = parse_lst(lst_path)
+    addresses = set(entries.keys())
+
+    executed = collect_executed_addresses(emulator.machine, addresses)
+
+    report = generate_coverage_report(lst_path, executed)
+    print(report)
+
+    assert len(executed) > 0, "No instruction addresses were executed"

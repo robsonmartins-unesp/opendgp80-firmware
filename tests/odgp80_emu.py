@@ -23,6 +23,9 @@ environment (see :file:`doc/python_tester.md`).
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 from z80 import Z80Machine
 
 # Execution bound (ticks). Prevents runaway emulation of a program that never
@@ -138,3 +141,129 @@ class OpenDGP80Emulator:
         """Place a 16-bit address at the current stack pointer (little-endian)."""
         self.write_memory(self.sp, address & 0xFF)
         self.write_memory(self.sp + 1, (address >> 8) & 0xFF)
+
+
+# ---------------------------------------------------------------------------
+# Assembly coverage helpers (prompts/specs/coverage_asm.md).
+# ---------------------------------------------------------------------------
+
+# Z80 directives that are not executable instructions (excluded from coverage).
+_LST_DIRECTIVES: frozenset[str] = frozenset(
+    {"EQU", "ORG", "END", "DEFB", "DEFW", "DEFM", "DS", "DEFS", "DEFL", "MACRO", "ENDM", "INCLUDE"}
+)
+
+# Matches a .lst line that contains executable opcode bytes:
+#   <address> <hex bytes> <mnemonic or label:mnemonic> ...
+_LST_INSTRUCTION_RE = re.compile(
+    r"^\s*([0-9A-Fa-f]{4})\s+([0-9A-Fa-f]{2}(?:\s+[0-9A-Fa-f]{2})*)\s+(.*)$"
+)
+
+
+def parse_lst(lst_path: str | Path) -> dict[int, tuple[int, str]]:
+    """Parse a ``z80asm`` ``.lst`` file.
+
+    Returns a mapping of executable instruction address to
+    ``(line_number, source_snippet)``.  Data-only lines (``DEFB``, ``EQU``,
+    ``ORG`` …) are excluded.
+    """
+    entries: dict[int, tuple[int, str]] = {}
+    with open(lst_path) as f:
+        for line_no, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            match = _LST_INSTRUCTION_RE.match(line)
+            if not match:
+                continue
+            address = int(match.group(1), 16)
+            rest = match.group(3).strip()
+            # Drop any label prefix (text before the last ':').
+            after_label = rest.split(":")[-1].strip()
+            if not after_label:
+                continue
+            first_word = after_label.split()[0].upper()
+            if first_word in _LST_DIRECTIVES:
+                continue
+            if not first_word or first_word[0].isdigit():
+                continue
+            entries[address] = (line_no, rest)
+    return entries
+
+
+def collect_executed_addresses(
+    machine: Z80Machine,
+    addresses: set[int],
+    max_steps: int = DEFAULT_MAX_STEPS,
+) -> set[int]:
+    """Execute the machine with breakpoints on every candidate address and
+    return the set of addresses that were reached (PC fetch points).
+
+    Breakpoints are set on all candidate addresses at once.  Each time
+    ``run()`` stops on a breakpoint, that address is recorded, its breakpoint
+    is cleared, and execution continues from the current PC.  The loop ends
+    when no remaining breakpoint is reached (ticks limit or HALT).
+    """
+    remaining: set[int] = set(addresses)
+    executed: set[int] = set()
+
+    for addr in remaining:
+        machine.set_breakpoint(addr)
+
+    try:
+        while remaining:
+            machine.ticks_to_stop = max_steps
+            events = machine.run()
+
+            if events & machine._BREAKPOINT_HIT:
+                pc = int(machine.pc)
+                executed.add(pc)
+                remaining.discard(pc)
+                machine.clear_breakpoint(pc)
+            else:
+                break
+    finally:
+        for addr in remaining:
+            machine.clear_breakpoint(addr)
+
+    return executed
+
+
+def generate_coverage_report(
+    lst_path: str | Path,
+    executed: set[int],
+    total_addresses: int | None = None,
+) -> str:
+    """Build a human-readable coverage report string."""
+    entries = parse_lst(lst_path)
+    total = total_addresses if total_addresses is not None else len(entries)
+    executed_addresses = executed & set(entries.keys())
+    covered_count = len(executed_addresses)
+    uncovered = sorted(set(entries.keys()) - executed_addresses)
+    uncovered_count = len(uncovered)
+    percent = (100.0 * covered_count / total) if total else 0.0
+
+    lines: list[str] = []
+    lines.append("=== Assembly Coverage Report ===")
+    lines.append(f"List: {lst_path}")
+    lines.append(f"Total instruction addresses: {total}")
+    lines.append(f"Executed: {covered_count} ({percent:.1f}%)")
+    lines.append(f"Uncovered: {uncovered_count} ({100.0 - percent:.1f}%)")
+    lines.append("")
+
+    if uncovered:
+        lines.append("Uncovered addresses:")
+        n = len(str(max(entries[addr][0] for addr in uncovered)))
+        print(n)
+        for addr in uncovered:
+            line_no, rest = entries[addr]
+            # Strip the trailing comment first so any ':' inside it cannot be
+            # mistaken for the label separator; then drop the label (text
+            # before the first ':') to keep only the mnemonic.
+            code = rest.split(";")[0].strip()
+            if ":" in code:
+                code = code.split(":", 1)[-1].strip()
+            snippet = code
+            lines.append(f"  0x{addr:04X} (lst line {line_no:{n}d}): {snippet}")
+    else:
+        lines.append("All instruction addresses covered.")
+
+    lines.append("")
+    return "\n".join(lines)

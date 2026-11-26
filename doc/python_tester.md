@@ -91,6 +91,32 @@ Cycle / step limits:
   limit is reached, `run()` returns with the `_TICKS_LIMIT_HIT` event set,
   preventing runaway execution of the monitor's perpetual scan loop.
 
+## Assembly coverage reporting
+
+The test suite measures which ROM instruction addresses are executed during
+the test run. The report is printed to stdout on every `make test` execution,
+so developers can see which monitor addresses are (not) exercised.
+
+Coverage works by setting Z80 breakpoints on every executable instruction
+address parsed from `build/odgp80.lst`, running the emulator, recording each
+breakpoint hit (PC fetch point), clearing that breakpoint, and continuing
+until no remaining breakpoint is reached (ticks limit or HALT).
+
+Functions in `tests/odgp80_emu.py`:
+
+- `parse_lst(lst_path)`: parses the `z80asm` `.lst` file into
+  `{address: (line_number, snippet)}` for executable instructions (data-only
+  lines such as `DEFB`, `EQU`, `ORG` are excluded).
+- `collect_executed_addresses(machine, addresses, max_steps)`: runs the
+  emulator with breakpoints on every candidate address and returns the set of
+  executed PC addresses.
+- `generate_coverage_report(lst_path, executed, total_addresses)`: builds a
+  human-readable report string with the coverage percentage and a list of
+  uncovered addresses (with list file line number and assembly snippet).
+
+The pytest `test_coverage_report` in `tests/test_monitor.py` drives this flow
+and prints the report via `print()`.
+
 ## How to write new test cases
 
 1. Add a new file `tests/test_*.py`.

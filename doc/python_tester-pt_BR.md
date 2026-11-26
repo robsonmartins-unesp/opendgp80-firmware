@@ -92,6 +92,35 @@ Limites de ciclo / passo:
   o limite é atingido, `run()` retorna com o evento `_TICKS_LIMIT_HIT` definido,
   impedindo execução desenfreada do loop de varredura perpétuo do monitor.
 
+## Relatório de cobertura de assembly
+
+A suíte de testes mede quais endereços de instrução da ROM são executados durante
+a suíte de testes. O relatório é impresso na saída padrão a cada execução de
+`make test`, permitindo que desenvolvedores vejam quais endereços do monitor são
+(ou não são) exercidos.
+
+A cobertura funciona definindo breakpoints do Z80 em cada endereço de instrução
+executável analisado a partir de `build/odgp80.lst`, executando o emulador,
+registrando cada hit de breakpoint (ponto de fetch do PC), limpando aquele
+breakpoint e continuando até que nenhum breakpoint restante seja alcançado
+(limite de ticks ou HALT).
+
+Funções em `tests/odgp80_emu.py`:
+
+- `parse_lst(lst_path)`: analisa o arquivo `.lst` do `z80asm` em
+  `{address: (line_number, snippet)}` para instruções executáveis (linhas apenas
+  de dados como `DEFB`, `EQU`, `ORG` são excluídas).
+- `collect_executed_addresses(machine, addresses, max_steps)`: executa o
+  emulador com breakpoints em cada endereço candidato e retorna o conjunto de
+  endereços de PC executados.
+- `generate_coverage_report(lst_path, executed, total_addresses)`: constrói uma
+  string de relatório legível com o percentual de cobertura e uma lista de
+  endereços não cobertos (com número de linha do arquivo de listagem e trecho
+  de assembly).
+
+O pytest `test_coverage_report` em `tests/test_monitor.py` conduz esse fluxo
+e imprime o relatório via `print()`.
+
 ## Como escrever novos casos de teste
 
 1. Adicione um novo arquivo `tests/test_*.py`.
