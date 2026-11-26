@@ -15,6 +15,17 @@
 ; This program is a monitor for the OpenDGP-80 computer, providing basic
 ; input/output and debugging capabilities.
 ;
+; This file is part of the OpenDGP-80 project and is released under the
+; MIT License.
+;
+; This code is based on the original DGP-80 monitor program, licensed by the
+; Digiplan Ind. e Com. Ltda. (1987), restored for the historical preservation
+; purposes and adapted to the OpenDGP-80 hardware by reverse engineering.
+;
+; Tools used for reverse engineering and reengineering: z80dasm, z80asm, 
+; KiCad, Google Gemini, Visual Studio Code, Cline, Nemotron,
+; Github Copilot and other open-source tools (python, sed, awk, etc.).
+;
 
 ;PROGRAM EQUATES:
 
@@ -123,7 +134,7 @@ START:  LD      SP,$27B0        ;INITIALIZE SP                                  
         INC     HL                                                                ;0080
         LD      (HL),$80        ;8                                                ;0081
         INC     HL                                                                ;0083
-        LD      (HL),$0C0 ;0                                                      ;0084
+        LD      (HL),$0C0       ;0                                                ;0084
         INC     HL                                                                ;0086
         XOR     A                                                                 ;0087
         LD      B,9                                                               ;0088
@@ -203,9 +214,9 @@ RST6:   DI                                                                      
         LD      A,E                                                               ;010F
         LD      ($27BE),A       ;SAVE E'                                          ;0110
         LD      HL,($27F6)      ;GET LAST PC                                      ;0113
-        CALL    DSAD           ;LOAD INTO ADDR                                    ;0116
+        CALL    DSAD            ;LOAD INTO ADDR                                   ;0116
         LD      A,($27FA)       ;GET FLAGS                                        ;0119
-        CALL    DSDT           ;LOAD INTO DATA                                    ;011C
+        CALL    DSDT            ;LOAD INTO DATA                                   ;011C
         CALL    CNVDS           ;SHOW ON DISPLAYS                                 ;011F
         XOR     A                                                                 ;0122
         LD      (LVL),A         ;MAKE LVL=0                                       ;0123
@@ -263,7 +274,7 @@ KEY4:   CP      (HL)                                                            
         DEC     B                                                                 ;018E
         JR      NZ,KEY4                                                           ;018F
         JR      KEY2            ;IF NOT FOUND, RETURN                             ;0191
-KEY5:   LD      A,(BUFKEY+1)     ;CORRECT HL, CONFIRM COLUMN                      ;0193
+KEY5:   LD      A,(BUFKEY+1)    ;CORRECT HL, CONFIRM COLUMN                       ;0193
         INC     HL              ;       OF KEYBOARD                               ;0196
         CP      $0FF                                                              ;0197
         JR      Z,KEY6                                                            ;0199
@@ -289,7 +300,7 @@ KEY7:   LD      A,(KEY)                                                         
 KEY8:   LD      A,$0FF          ;NO: MAKE FLAG=FF AND                             ;01C1
         LD      (FLAG),A        ;       EXECUTE COMMAND                           ;01C3
 
-        LD      A,(LVL)       ;VERIFY LVL                                         ;01C6
+        LD      A,(LVL)         ;VERIFY LVL                                       ;01C6
         OR      A                                                                 ;01C9
         JR      Z,LVL0                                                            ;01CA
         CP      1                                                                 ;01CC
@@ -311,7 +322,7 @@ LVL0:   LD      A,(KEY)                                                         
         JP      Z,KEY21                                                           ;01EC
         CP      DEC             ;DEC: NOT A COMMAND                               ;01EF
         JP      Z,KEY21                                                           ;01F1
-LVL00:  LD      HL,ADDR        ;IF COMMAND, CLEAR                                 ;01F4
+LVL00:  LD      HL,ADDR         ;IF COMMAND, CLEAR                                ;01F4
         LD      B,6             ;       DISPLAY                                   ;01F7
 LVL01:  LD      (HL),$0FF                                                         ;01F9
         INC     HL                                                                ;01FB
@@ -319,7 +330,7 @@ LVL01:  LD      (HL),$0FF                                                       
         JR      NZ,LVL01                                                          ;01FD
         CALL    CNVDS                                                             ;01FF
         LD      A,(KEY)                                                           ;0202
-        LD      (CMD),A        ;SAVE KEY IN CMD                                   ;0205
+        LD      (CMD),A         ;SAVE KEY IN CMD                                  ;0205
         CP      XRG                                                               ;0208
         JR      NZ,LVL02                                                          ;020A
 
@@ -351,7 +362,7 @@ LVL05:  CP      OUT                                                             
 ;LVL 1: RECEIVES ADDRESS DIGITS
 
 LVL1:   LD      HL,$27E4        ;BUILD ADDR. FOR INSERT                           ;0247
-        LD      A,(CNT)       ;   DIGIT, CHECK CNT                                ;024A
+        LD      A,(CNT)         ;   DIGIT, CHECK CNT                              ;024A
         LD      B,A                                                               ;024D
         LD      A,L                                                               ;024E
         SUB     B                                                                 ;024F
@@ -371,15 +382,15 @@ LVL1:   LD      HL,$27E4        ;BUILD ADDR. FOR INSERT                         
         CP      XRG                                                               ;026D
         JP      NZ,KEY21                                                          ;026F
 N0:     LD      A,$0FF          ;CLEAR DIGITS 2,3 AND 4                           ;0272
-        LD      (ADDR+1),A     ;  BEFORE RETURNING                                ;0274
+        LD      (ADDR+1),A      ;  BEFORE RETURNING                               ;0274
         LD      (ADDR+2),A                                                        ;0277
         LD      (ADDR+3),A                                                        ;027A
         CALL    CNVAD                                                             ;027D
         JP      KEY21                                                             ;0280
-N1:     LD      A,(CMD)        ;CNT=0: VERIFY CMD.                                ;0283
+N1:     LD      A,(CMD)         ;CNT=0: VERIFY CMD.                               ;0283
         CP      DSP                                                               ;0286
         JR      NZ,LVL11                                                          ;0288
-        CALL    RT1            ;CMD DSP: READ ADDR, PUT                           ;028A
+        CALL    RT1             ;CMD DSP: READ ADDR, PUT                          ;028A
         LD      A,3             ;   IN DATA AND BUFDI, MAKE                       ;028D
         LD      (LVL),A         ;   LVL=3 AND RETURN                              ;028F
         JP      KEY21                                                             ;0292
@@ -391,7 +402,7 @@ LVL12:  LD      A,2             ;CMD INS: LVL=CNT=2                             
         JP      KEY21                                                             ;02A1
 LVL13:  CP      SUB                                                               ;02A4
         JR      NZ,LVL14                                                          ;02A6
-        CALL    RT1            ;CMD SUB: READ ADDR, PUT                           ;02A8
+        CALL    RT1             ;CMD SUB: READ ADDR, PUT                          ;02A8
         JR      LVL12           ;   IN DATA AND BUFDI, MAKE                       ;02AB
 LVL14:  CP      EXEC            ;   LVL=CNT=2 AND RET.                            ;02AD
         JR      NZ,LVL15                                                          ;02AF
@@ -406,7 +417,7 @@ LVL15:  CP      XRG                                                             
         LD      HL,$27EE                                                          ;02C3
         ADD     HL,BC                                                             ;02C6
         EX      DE,HL           ;SAVE REG. ADDR IN DE                             ;02C7
-        CALL    MNAD           ;BUILD ADDR VALUE                                  ;02C8
+        CALL    MNAD            ;BUILD ADDR VALUE                                 ;02C8
 
         EX      DE,HL                                                             ;02CB
         LD      (HL),E          ;TRANSFER TO REGISTER                             ;02CC
@@ -415,19 +426,19 @@ LVL15:  CP      XRG                                                             
 LVL155: XOR     A               ;MAKE LVL=0 AND RETURN                            ;02CF
         LD      (LVL),A                                                           ;02D0
         JP      KEY21                                                             ;02D3
-LVL16:  CALL    MNAD           ;CMD XRG': SAVE ADDR                               ;02D6
+LVL16:  CALL    MNAD            ;CMD XRG': SAVE ADDR                              ;02D6
         LD      ($27C0),HL      ;   AT HL POSITION                                ;02D9
         JR      LVL155                                                            ;02DC
 
 ;LVL 2: RECEIVES DATA DIGITS
 
 LVL2:   LD      HL,$27E6        ;BUILD ADDR. FOR INSERTION                        ;02DE
-        LD      A,(CNT)       ;   OF DIGIT, CHECK CNT                             ;02E1
+        LD      A,(CNT)         ;   OF DIGIT, CHECK CNT                           ;02E1
         LD      B,A                                                               ;02E4
         LD      A,L                                                               ;02E5
         SUB     B                                                                 ;02E6
         LD      L,A                                                               ;02E7
-        LD      A,(KEY)       ;SAVE KEY IN DATA                                   ;02E8
+        LD      A,(KEY)         ;SAVE KEY IN DATA                                 ;02E8
         LD      (HL),A                                                            ;02EB
         CALL    CNVDT           ;UPDATE BUFDI                                     ;02EC
         LD      A,(CNT)                                                           ;02EF
@@ -441,23 +452,23 @@ LVL2:   LD      HL,$27E6        ;BUILD ADDR. FOR INSERTION                      
         CALL    Z,CNVAD                                                           ;0302
         CALL    CNVDT           ;UPDATE DATA DISPLAY                              ;0305
         JP      KEY21                                                             ;0308
-LVL21:  LD      A,(CMD)        ;CNT=0: VERIFY CMD                                 ;030B
+LVL21:  LD      A,(CMD)         ;CNT=0: VERIFY CMD                                ;030B
         CP      INS                                                               ;030E
         JR      NZ,LVL22                                                          ;0310
         LD      A,2             ;IF INS, MAKE CNT=2                               ;0312
         LD      (CNT),A                                                           ;0314
-        CALL    MNDT           ;BUILD DATA IN ACC.                                ;0317
-        CALL    MNAD           ;BUILD ADDR IN HL                                  ;031A
+        CALL    MNDT            ;BUILD DATA IN ACC.                               ;0317
+        CALL    MNAD            ;BUILD ADDR IN HL                                 ;031A
         LD      (HL),A          ;TRANSFER DATA TO ADDR                            ;031D
         INC     HL              ;INCREMENT ADDR                                   ;031E
-        CALL    DSAD           ;UPDATE ADDR; RETURN                               ;031F
+        CALL    DSAD            ;UPDATE ADDR; RETURN                              ;031F
         JP      KEY21                                                             ;0322
 LVL22:  CP      SUB                                                               ;0325
         JR      NZ,LVL23                                                          ;0327
         XOR     A               ;IF SUB, MAKE LVL=0                               ;0329
         LD      (LVL),A                                                           ;032A
-        CALL    MNDT           ;BUILD DATA IN ACC.                                ;032D
-        CALL    MNAD           ;BUILD ADDR IN HL                                  ;0330
+        CALL    MNDT            ;BUILD DATA IN ACC.                               ;032D
+        CALL    MNAD            ;BUILD ADDR IN HL                                 ;0330
         LD      (HL),A          ;TRANSFER DATA TO ADDR                            ;0333
         JP      KEY21                                                             ;0334
 LVL23:  CP      XRG                                                               ;0337
@@ -467,7 +478,7 @@ LVL23:  CP      XRG                                                             
         LD      B,0                                                               ;033F
         LD      HL,$27EE                                                          ;0341
         ADD     HL,BC                                                             ;0344
-LVL235: CALL    MNDT           ;BUILD DATA IN ACC.                                ;0345
+LVL235: CALL    MNDT            ;BUILD DATA IN ACC.                               ;0345
         LD      (HL),A          ;SAVE DATA AT REG. POS.                           ;0348
 LVL25:  XOR     A               ;MAKE LVL=0 AND RETURN                            ;0349
         LD      (LVL),A                                                           ;034A
@@ -476,7 +487,7 @@ LVL24:  CP      OUT                                                             
         JR      NZ,LVL26                                                          ;0352
         LD      A,(PORT)        ;SAVE PORT IN C                                   ;0354
         LD      C,A                                                               ;0357
-        CALL    MNDT           ;BUILD DATA IN ACC.                                ;0358
+        CALL    MNDT            ;BUILD DATA IN ACC.                               ;0358
         OUT     (C),A           ;TRANSFER TO PORT                                 ;035B
         JR      LVL25                                                             ;035D
 LVL26:  LD      A,(REG)         ;REGISTER TO BE ALTERED                           ;035F
@@ -487,23 +498,23 @@ LVL26:  LD      A,(REG)         ;REGISTER TO BE ALTERED                         
 
 ;LVL 3: ACCEPTS ONE KEY AND MAKES DECISION
 
-LVL3:   LD      A,(CMD)        ;VERIFY COMMAND                                    ;0369
+LVL3:   LD      A,(CMD)         ;VERIFY COMMAND                                   ;0369
         CP      DSP                                                               ;036C
         JR      NZ,LVL34                                                          ;036E
-        LD      A,(KEY)       ;CMD DSP: WAIT INC/DEC                              ;0370
+        LD      A,(KEY)         ;CMD DSP: WAIT INC/DEC                            ;0370
         CP      INC                                                               ;0373
 
         JR      NZ,LVL32                                                          ;0375
-        CALL    MNAD           ;IF INC, INCREMENT ADDR                            ;0377
+        CALL    MNAD            ;IF INC, INCREMENT ADDR                           ;0377
         INC     HL                                                                ;037A
-LVL31:  CALL    DSAD           ;UPDATE ADDR                                       ;037B
+LVL31:  CALL    DSAD            ;UPDATE ADDR                                      ;037B
         LD      A,(HL)          ;GET NEW CONTENT                                  ;037E
-        CALL    DSDT           ;UPDATE DATA                                       ;037F
+        CALL    DSDT            ;UPDATE DATA                                      ;037F
         CALL    CNVDS           ;UPDATE BUFDI; RETURN                             ;0382
         JP      KEY21                                                             ;0385
 LVL32:  CP      DEC                                                               ;0388
         JR      NZ,LVL33                                                          ;038A
-        CALL    MNAD           ;IF DEC, DECREMENT ADDR                            ;038C
+        CALL    MNAD            ;IF DEC, DECREMENT ADDR                           ;038C
         DEC     HL                                                                ;038F
         JR      LVL31                                                             ;0390
 LVL33:  CP      6               ;OTHER CMD: MAKE LVL=0                            ;0392
@@ -514,7 +525,7 @@ LVL33:  CP      6               ;OTHER CMD: MAKE LVL=0                          
         JP      LVL00                                                             ;039E
 LVL34:  CP      XRG                                                               ;03A1
         JP      NZ,LVL37                                                          ;03A3
-        LD      A,(KEY)       ;CMD XRG: WHICH REGISTER?                           ;03A6
+        LD      A,(KEY)         ;CMD XRG: WHICH REGISTER?                         ;03A6
         CP      $0A                                                               ;03A9
         JR      C,LVL35                                                           ;03AB
         LD      HL,$27D0        ;8-BIT REGISTER:                                  ;03AD
@@ -539,10 +550,10 @@ LVL34:  CP      XRG                                                             
         ADD     A,L                                                               ;03CF
         LD      L,A                                                               ;03D0
         LD      A,(HL)          ;GET REG CONTENT                                  ;03D1
-        CALL    DSDT           ;TRANSFER TO DATA                                  ;03D2
+        CALL    DSDT            ;TRANSFER TO DATA                                 ;03D2
         CALL    CNVDT           ;ACTIVATE BUFDI                                   ;03D5
         LD      A,2                                                               ;03D8
-        LD      (CNT),A       ;MAKE CNT=LVL=2; RETURN                             ;03DA
+        LD      (CNT),A         ;MAKE CNT=LVL=2; RETURN                           ;03DA
         LD      (LVL),A                                                           ;03DD
         JP      KEY21                                                             ;03E0
 LVL35:  CP      6               ;IF NOT REGISTER KEY,                             ;03E3
@@ -560,7 +571,7 @@ LVL35:  CP      6               ;IF NOT REGISTER KEY,                           
         INC     HL                                                                ;03FA
         LD      D,(HL)          ;READ REG.H                                       ;03FB
         EX      DE,HL           ;SAVE REG CONTENT IN HL                           ;03FC
-        CALL    DSAD           ;PLACE IN ADDR                                     ;03FD
+        CALL    DSAD            ;PLACE IN ADDR                                    ;03FD
         CALL    CNVAD           ;UPDATE BUFDI                                     ;0400
         LD      HL,TBMSG                                                          ;0403
         LD      A,(KEY)                                                           ;0406
@@ -580,17 +591,17 @@ LVL35:  CP      6               ;IF NOT REGISTER KEY,                           
         JP      KEY21                                                             ;0420
 
 LVL36:  LD      A,1                                                               ;0423
-        LD      (LVL),A       ;OTHERS: MAKE LVL=1,                                ;0425
+        LD      (LVL),A         ;OTHERS: MAKE LVL=1,                              ;0425
         LD      A,4             ;   CNT=4 AND RETURN                              ;0428
         LD      (CNT),A                                                           ;042A
         JP      KEY21                                                             ;042D
-LVL37:  LD      A,(KEY)       ;CMD EXEC: VERIFY KEY                               ;0430
+LVL37:  LD      A,(KEY)         ;CMD EXEC: VERIFY KEY                             ;0430
         CP      EXEC                                                              ;0433
         JR      Z,LVL39                                                           ;0435
         LD      A,(CNTAD)       ;KEY<>EXEC: VERIFY CNTAD                          ;0437
         CP      2                                                                 ;043A
         JP      Z,KEY21         ;WITH CNTAD=2, RETURN                             ;043C
-        CALL    MNAD           ;WITH CNTAD<2, SAVE ADDR                           ;043F
+        CALL    MNAD            ;WITH CNTAD<2, SAVE ADDR                          ;043F
         EX      DE,HL           ;   IN DE                                         ;0442
         LD      A,(CNTAD)                                                         ;0443
         RLCA                                                                      ;0446
@@ -600,7 +611,7 @@ LVL37:  LD      A,(KEY)       ;CMD EXEC: VERIFY KEY                             
         LD      (HL),E          ;SAVE ADDR IN ADDR1                               ;044C
         INC     HL                                                                ;044D
         LD      (HL),D                                                            ;044E
-        LD      HL,ADDR        ;CLEAR THE DISPLAY                                 ;044F
+        LD      HL,ADDR         ;CLEAR THE DISPLAY                                ;044F
         LD      B,6                                                               ;0452
 LVL38:  LD      (HL),$0FF                                                         ;0454
         INC     HL                                                                ;0456
@@ -615,7 +626,7 @@ LVL38:  LD      (HL),$0FF                                                       
         LD      A,4                                                               ;0469
         LD      (CNT),A                                                           ;046B
         JP      LVL1                                                              ;046E
-LVL39:  CALL    MNAD           ;IF EXEC, SAVE ADDR                                ;0471
+LVL39:  CALL    MNAD            ;IF EXEC, SAVE ADDR                               ;0471
         EX      DE,HL           ;   IN DE                                         ;0474
         LD      A,(CNTAD)                                                         ;0475
         RLCA                                                                      ;0478
@@ -628,7 +639,7 @@ LVL39:  CALL    MNAD           ;IF EXEC, SAVE ADDR                              
         LD      A,$0FF          ;CLEAR DISPLAYS                                   ;0481
         OUT     ($00),A                                                           ;0483
         OUT     ($10),A                                                           ;0485
-        LD      HL,ADDR        ;DEFINE IN RAM ALL THE                             ;0487
+        LD      HL,ADDR         ;DEFINE IN RAM ALL THE                            ;0487
         LD      B,6             ;   DISPLAYS CLEARED                              ;048A
 LVL3A:  LD      (HL),A                                                            ;048C
         INC     HL                                                                ;048D
@@ -690,7 +701,7 @@ LVL3C:  POP     AF              ;LOAD AF                                        
 LVL4:   LD      A,(KEY)                                                           ;04F0
         CP      $0A             ;VALID KEY?                                       ;04F3
         JR      C,LVL4H                                                           ;04F5
-        LD      (ADDR+2),A     ;SHOW IN DISPLAY                                   ;04F7
+        LD      (ADDR+2),A      ;SHOW IN DISPLAY                                  ;04F7
         LD      (REG),A                                                           ;04FA
         CALL    CNVAD                                                             ;04FD
         LD      A,$0AF                                                            ;0500
@@ -705,7 +716,7 @@ LVL4:   LD      A,(KEY)                                                         
         CALL    DSDT                                                              ;0513
         CALL    CNVDT           ;SHOW IN DISPLAY                                  ;0516
         LD      A,2                                                               ;0519
-        LD      (LVL),A       ;LVL=CNT=2                                          ;051B
+        LD      (LVL),A         ;LVL=CNT=2                                        ;051B
         LD      (CNT),A                                                           ;051E
         JP      KEY21           ;RETURN                                           ;0521
 LVL4H:  OR      A                                                                 ;0524
@@ -718,7 +729,7 @@ LVL4H:  OR      A                                                               
         LD      A,$0C5          ;"L'"                                             ;0536
         LD      (BUFDI+5),A                                                       ;0538
         LD      A,1             ;MAKE LVL=1, CNT=4                                ;053B
-        LD      (LVL),A       ;   AND RETURN                                      ;053D
+        LD      (LVL),A         ;   AND RETURN                                    ;053D
         LD      A,4                                                               ;0540
         LD      (CNT),A                                                           ;0542
         JP      KEY21                                                             ;0545
@@ -727,11 +738,11 @@ LVL4H:  OR      A                                                               
 
 LVL5:   LD      A,(CNT)                                                           ;0548
         DEC     A                                                                 ;054B
-        LD      (CNT),A       ;VERIFY WHICH DIGIT                                 ;054C
+        LD      (CNT),A         ;VERIFY WHICH DIGIT                               ;054C
         JR      Z,SEC                                                             ;054F
-        LD      A,(KEY)       ;RECEIVE DIGIT 1                                    ;0551
+        LD      A,(KEY)         ;RECEIVE DIGIT 1                                  ;0551
         LD      (PORT),A                                                          ;0554
-        LD      (ADDR+2),A     ;SAVE IN PORT AND ADDR                             ;0557
+        LD      (ADDR+2),A      ;SAVE IN PORT AND ADDR                            ;0557
         CALL    CNVAD           ;SHOW IN DISPLAY                                  ;055A
         LD      A,$08C                                                            ;055D
         LD      (BUFDI),A       ;SHOW "P"                                         ;055F
@@ -746,12 +757,12 @@ SEC:    LD      A,(PORT)        ;RECEIVE DIGIT 2                                
         OR      B               ;COMBINE WITH DIGIT 1                             ;0570
         LD      (PORT),A        ;SAVE IN PORT                                     ;0571
         LD      A,(KEY)                                                           ;0574
-        LD      (ADDR+3),A     ;SHOW IN DISPLAY                                   ;0577
+        LD      (ADDR+3),A      ;SHOW IN DISPLAY                                  ;0577
 
         CALL    CNVAD                                                             ;057A
         LD      A,$08C                                                            ;057D
         LD      (BUFDI),A       ;SHOW "P"                                         ;057F
-        LD      A,(CMD)        ;VERIFY WHICH COMMAND                              ;0582
+        LD      A,(CMD)         ;VERIFY WHICH COMMAND                             ;0582
         CP      IN                                                                ;0585
         JR      NZ,COUT                                                           ;0587
         LD      A,(PORT)        ;IF IN, READ PORT                                 ;0589
@@ -763,7 +774,7 @@ SEC:    LD      A,(PORT)        ;RECEIVE DIGIT 2                                
         LD      (LVL),A                                                           ;0596
         JP      KEY21                                                             ;0599
 COUT:   LD      A,2             ;IF OUT, MAKE LVL=2                               ;059C
-        LD      (LVL),A       ;   CNT=2 AND RETURN                                ;059E
+        LD      (LVL),A         ;   CNT=2 AND RETURN                              ;059E
         LD      (CNT),A                                                           ;05A1
         JP      KEY21                                                             ;05A4
 
@@ -1101,7 +1112,7 @@ WRIT:   LD      HL,$0000                                                        
         OUT     ($70),A         ;CLEAR PA                                         ;0809
         OUT     ($71),A         ;CLEAR PB                                         ;080B
         OUT     ($72),A         ;CLEAR PC                                         ;080D
-                                 ;INITIAL EPROM ADDRESS MUST BE IN "DE"
+                                ;INITIAL EPROM ADDRESS MUST BE IN "DE"
         NOP                                                                       ;080F
         NOP                                                                       ;0810
         LD      B,$20                                                             ;0811
@@ -1170,7 +1181,7 @@ DEL1:   DEC     C               ;SMALL LOOP COUNTER                             
         POP     BC                                                                ;086B
         RET                                                                       ;086C
 READ:   LD      HL,0000         ;CLEAR COUNTER                                    ;086D
-                                 ;EPROM INITIAL ADDRESS MUST BE IN "DE"
+                                ;EPROM INITIAL ADDRESS MUST BE IN "DE"
         LD      A,$90           ;COMMAND FOR PA READ                              ;0870
         OUT     ($73),A                                                           ;0872
         LD      A,$00                                                             ;0874
