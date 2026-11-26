@@ -21,14 +21,34 @@ The wrapped API matches the real :class:`z80.Z80Machine` discovered in the
 environment (see :file:`doc/python_tester.md`).
 """
 
+from __future__ import annotations
+
 from z80 import Z80Machine
 
 # Execution bound (ticks). Prevents runaway emulation of a program that never
 # reaches HALT.
 DEFAULT_MAX_STEPS: int = 50_000
 
-# OpenDGP-80 I/O port map (reference/README.md, Chapter 5.3). Entries marked
-# TBD are reserved for later monitor functionality.
+# ---------------------------------------------------------------------------
+# Memory map (reference/README.md, Chapter 5; reference/COMPATIBILITY.md).
+# ---------------------------------------------------------------------------
+# ROM / EEPROM (Program Monitor): 0x0000 - 0x0FFF (monitor uses 0x0000-0x08B5)
+ADDR_ROM_START: int = 0x0000
+ADDR_ROM_END: int = 0x0FFF
+# SRAM user area: 0x2000 - 0x277F
+ADDR_SRAM_USER_START: int = 0x2000
+ADDR_SRAM_USER_END: int = 0x277F
+# Monitor variables and stack: 0x2780 - 0x27FF
+ADDR_MONITOR_VARS_START: int = 0x2780
+ADDR_MONITOR_VARS_END: int = 0x27FF
+# Monitor initial stack pointer (see src/odgp80.asm).
+ADDR_STACK_INIT: int = 0x27B0
+# Scratch area used by tests to place a HALT sentinel after a routine under test.
+ADDR_TEST_SENTINEL: int = 0x2800
+
+# ---------------------------------------------------------------------------
+# I/O port map (reference/README.md, Chapter 5.3).
+# ---------------------------------------------------------------------------
 PORT_DISPLAY_DATA: int = 0x00
 PORT_DISPLAY_SCAN_KEYBOARD: int = 0x10
 PORT_KEYBOARD_READ: int = 0x20
@@ -39,13 +59,25 @@ PORT_PPI_PORT_B: int = 0x71
 PORT_PPI_PORT_C: int = 0x72
 PORT_PPI_CONTROL: int = 0x73
 
+# Addresses of the monitor routines used by the tests (src/odgp80.asm).
+ADDR_START: int = 0x0000
+ADDR_INKEY: int = 0x06A2
+
 
 class OpenDGP80Emulator:
-    """Headless Z80 emulator for the OpenDGP-80."""
+    """Headless Z80 emulator for the OpenDGP-80.
+
+    The emulator models the OpenDGP-80 memory and I/O maps. The keyboard is
+    modeled as an open bus that returns :data:`keyboard_value` (default
+    ``0xFF`` = no key pressed) when the keyboard read port (0x20) is read.
+    Output writes to any port are recorded in :attr:`io_writes`.
+    """
 
     def __init__(self, max_steps: int = DEFAULT_MAX_STEPS) -> None:
         self.machine = Z80Machine()
         self.max_steps = max_steps
+        # Keyboard value returned by reads of PORT_KEYBOARD_READ (0xFF = none).
+        self.keyboard_value: int = 0xFF
         self.io_reads: list[int] = []
         self.io_writes: list[tuple[int, int]] = []
         self._install_io_callbacks()
@@ -54,9 +86,15 @@ class OpenDGP80Emulator:
         self.machine.set_input_callback(self._on_input)
         self.machine.set_output_callback(self._on_output)
 
+    def set_keyboard(self, value: int) -> None:
+        """Define the value returned by reads of the keyboard port (0x20)."""
+        self.keyboard_value = value & 0xFF
+
     def _on_input(self, port: int) -> int:
         self.io_reads.append(port)
-        return 0xFF
+        if port == PORT_KEYBOARD_READ:
+            return self.keyboard_value
+        return 0xFF  # open bus for unmapped ports
 
     def _on_output(self, port: int, value: int) -> None:
         self.io_writes.append((port, value))
@@ -68,6 +106,10 @@ class OpenDGP80Emulator:
     def run(self) -> int:
         self.machine.ticks_to_stop = self.max_steps
         return self.machine.run()
+
+    def run_until_halt_or_limit(self) -> int:
+        """Run the machine and return the event mask from ``Z80Machine.run``."""
+        return self.run()
 
     @property
     def halted(self) -> bool:
@@ -81,8 +123,18 @@ class OpenDGP80Emulator:
     def sp(self) -> int:
         return int(self.machine.sp)
 
+    @property
+    def accumulator(self) -> int:
+        """Current value of the accumulator register (A)."""
+        return int(self.machine.a)
+
     def read_memory(self, address: int) -> int:
         return int(self.machine.memory[address])
 
     def write_memory(self, address: int, value: int) -> None:
         self.machine.memory[address] = value & 0xFF
+
+    def _push_address(self, address: int) -> None:
+        """Place a 16-bit address at the current stack pointer (little-endian)."""
+        self.write_memory(self.sp, address & 0xFF)
+        self.write_memory(self.sp + 1, (address >> 8) & 0xFF)
