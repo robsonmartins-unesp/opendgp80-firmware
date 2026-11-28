@@ -32,6 +32,9 @@ from z80 import Z80Machine
 # reaches HALT.
 DEFAULT_MAX_STEPS: int = 50_000
 
+# Path to the compiled OpenDGP-80 binary.
+BIN_PATH = Path(__file__).resolve().parent.parent / "build" / "odgp80.bin"
+
 # ---------------------------------------------------------------------------
 # Memory map (reference/README.md, Chapter 5; reference/COMPATIBILITY.md).
 # ---------------------------------------------------------------------------
@@ -49,6 +52,10 @@ ADDR_STACK_INIT: int = 0x27B0
 # Scratch area used by tests to place a HALT sentinel after a routine under test.
 ADDR_TEST_SENTINEL: int = 0x2800
 
+# Z80 opcodes used by test sentinels and timing-routine patches.
+HALT_OPCODE: int = 0x76
+RET_OPCODE: int = 0xC9
+
 # ---------------------------------------------------------------------------
 # I/O port map (reference/README.md, Chapter 5.3).
 # ---------------------------------------------------------------------------
@@ -64,7 +71,87 @@ PORT_PPI_CONTROL: int = 0x73
 
 # Addresses of the monitor routines used by the tests (src/odgp80.asm).
 ADDR_START: int = 0x0000
+ADDR_START_ROUTINE: int = 0x0069
+ADDR_RST6: int = 0x00CA
+ADDR_KEY0: int = 0x015B
+ADDR_LVL0: int = 0x01E2
+ADDR_LVL1: int = 0x0247
+ADDR_LVL2: int = 0x02DE
+ADDR_LVL3: int = 0x0369
+ADDR_LVL37: int = 0x0430
+ADDR_LVL4: int = 0x04F0
+ADDR_LVL5: int = 0x0548
+ADDR_MNAD: int = 0x05B6
+ADDR_MNDT: int = 0x05D3
+ADDR_CNVDS: int = 0x0616
+ADDR_CNVAD: int = 0x0622
+ADDR_CNVDT: int = 0x0639
+ADDR_CNV: int = 0x0650
+ADDR_DELAY: int = 0x0661
+ADDR_ATDSP: int = 0x066B
+ADDR_DSPHL: int = 0x068E
+ADDR_DSPAC: int = 0x0698
 ADDR_INKEY: int = 0x06A2
+ADDR_GETKEY: int = 0x070A
+ADDR_TIME: int = 0x071F
+ADDR_WRIT: int = 0x0800
+ADDR_DELAYE: int = 0x0860
+ADDR_READ: int = 0x086D
+ADDR_DELAY2: int = 0x08B0
+
+# Monitor command equates (src/odgp80.asm).
+CMD_IN: int = 0x06
+CMD_OUT: int = 0x07
+CMD_XRGL: int = 0x08
+CMD_SUB: int = 0x09
+CMD_XRG: int = 0x0A
+CMD_INS: int = 0x0B
+CMD_DSP: int = 0x0C
+CMD_INC: int = 0x0D
+CMD_DEC: int = 0x0E
+CMD_EXEC: int = 0x0F
+
+# Monitor RAM variables (src/odgp80.asm).
+RAM_ADDR0: int = 0x27C8
+RAM_ADDR1: int = 0x27CA
+RAM_ADDR2: int = 0x27CC
+RAM_BYTE1: int = 0x27CE
+RAM_BYTE2: int = 0x27CF
+RAM_BUFKEY: int = 0x27D6
+RAM_CNT: int = 0x27D8
+RAM_LVL: int = 0x27D9
+RAM_CMD: int = 0x27DA
+RAM_REG: int = 0x27DB
+RAM_FLAG: int = 0x27DC
+RAM_KEY: int = 0x27DD
+RAM_CNTAD: int = 0x27DE
+RAM_ADDR_BASE: int = 0x27E0
+RAM_DATA_BASE: int = 0x27E4
+RAM_PORT: int = 0x27E6
+
+# Session-level assembly coverage configuration. It is enabled by the pytest
+# configuration only; production emulator use remains unaffected.
+_coverage_candidate_addresses: set[int] | None = None
+_coverage_accumulated: set[int] | None = None
+
+
+def configure_coverage(
+    candidate_addresses: set[int] | None,
+    accumulated: set[int] | None,
+) -> None:
+    """Configure optional instruction coverage collection for emulator runs.
+
+    When configured, every :meth:`OpenDGP80Emulator.run` call records the ROM
+    instruction fetch addresses it reaches into ``accumulated``. Passing
+    ``None`` for both arguments disables the session instrumentation.
+    """
+    global _coverage_accumulated, _coverage_candidate_addresses
+
+    if (candidate_addresses is None) != (accumulated is None):
+        raise ValueError("candidate_addresses and accumulated must both be set or both be None")
+
+    _coverage_candidate_addresses = candidate_addresses
+    _coverage_accumulated = accumulated
 
 
 class OpenDGP80Emulator:
@@ -81,6 +168,9 @@ class OpenDGP80Emulator:
         self.max_steps = max_steps
         # Keyboard value returned by reads of PORT_KEYBOARD_READ (0xFF = none).
         self.keyboard_value: int = 0xFF
+        self._keyboard_sequence: list[int] = []
+        self._input_handlers: dict = {}
+        self._output_handlers: dict = {}
         self.io_reads: list[int] = []
         self.io_writes: list[tuple[int, int]] = []
         self._install_io_callbacks()
@@ -92,22 +182,73 @@ class OpenDGP80Emulator:
     def set_keyboard(self, value: int) -> None:
         """Define the value returned by reads of the keyboard port (0x20)."""
         self.keyboard_value = value & 0xFF
+        self._keyboard_sequence = []
+
+    def set_keyboard_sequence(self, values: list[int]) -> None:
+        """Queue of values returned by successive reads of port 0x20.
+
+        Each read of the keyboard port consumes the next value from the queue.
+        When the queue is exhausted, reads return keyboard_value
+        (default 0xFF = no key).  This models pressing and releasing keys
+        through the keyboard matrix while the monitor scan loop runs.
+        """
+        self.keyboard_value = 0xFF
+        self._keyboard_sequence = [v & 0xFF for v in values]
+
+    def set_input_handler(self, port: int, handler) -> None:
+        """Install a custom input handler for a given port.
+
+        The handler is called with (port) and must return the byte read.
+        It takes precedence over the default open-bus / keyboard behaviour.
+        """
+        self._input_handlers[port] = handler
+
+    def set_output_handler(self, port: int, handler) -> None:
+        """Install a custom output handler for a given port.
+
+        The handler is called with (port, value) on every write.  It runs
+        in addition to recording the write in io_writes.
+        """
+        self._output_handlers[port] = handler
 
     def _on_input(self, port: int) -> int:
         self.io_reads.append(port)
-        if port == PORT_KEYBOARD_READ:
+        # If a keyboard sequence is active, consume from it for any input read.
+        # The Z80 captures IN port addresses with A on the upper bus, so the
+        # exact 16-bit port value varies; we model the keyboard as the only
+        # meaningful input source.
+        if self._keyboard_sequence:
+            return self._keyboard_sequence.pop(0)
+        # Handlers are keyed by the low byte of the port (see output note
+        # below).
+        port_low = port & 0xFF
+        if port_low in self._input_handlers:
+            return self._input_handlers[port_low](port_low) & 0xFF
+        if port_low == PORT_KEYBOARD_READ:
             return self.keyboard_value
         return 0xFF  # open bus for unmapped ports
 
     def _on_output(self, port: int, value: int) -> None:
         self.io_writes.append((port, value))
+        port_low = port & 0xFF
+        if port_low in self._output_handlers:
+            self._output_handlers[port_low](port_low, value & 0xFF)
 
     def load_binary(self, data: bytes | bytearray, base_address: int = 0x0000) -> None:
         self.machine.set_memory_block(base_address, bytes(data))
         self.machine.pc = base_address
 
-    def run(self) -> int:
-        self.machine.ticks_to_stop = self.max_steps
+    def run(self, max_steps: int | None = None) -> int:
+        ticks = max_steps if max_steps is not None else self.max_steps
+        if _coverage_candidate_addresses is not None and _coverage_accumulated is not None:
+            return _run_with_coverage(
+                self.machine,
+                _coverage_candidate_addresses,
+                _coverage_accumulated,
+                ticks,
+            )
+
+        self.machine.ticks_to_stop = ticks
         return self.machine.run()
 
     def run_until_halt_or_limit(self) -> int:
@@ -188,21 +329,21 @@ def parse_lst(lst_path: str | Path) -> dict[int, tuple[int, str]]:
     return entries
 
 
-def collect_executed_addresses(
+def _run_with_coverage(
     machine: Z80Machine,
     addresses: set[int],
+    accumulated: set[int],
     max_steps: int = DEFAULT_MAX_STEPS,
-) -> set[int]:
-    """Execute the machine with breakpoints on every candidate address and
-    return the set of addresses that were reached (PC fetch points).
+) -> int:
+    """Execute a machine while recording instruction fetch breakpoints.
 
-    Breakpoints are set on all candidate addresses at once.  Each time
-    ``run()`` stops on a breakpoint, that address is recorded, its breakpoint
-    is cleared, and execution continues from the current PC.  The loop ends
-    when no remaining breakpoint is reached (ticks limit or HALT).
+    Breakpoints are installed only for as-yet-uncovered instruction addresses.
+    Each hit is accumulated and cleared, then execution resumes from the same
+    PC. The final event mask is returned when the CPU halts or reaches its tick
+    limit without reaching another candidate address.
     """
-    remaining: set[int] = set(addresses)
-    executed: set[int] = set()
+    remaining = set(addresses) - accumulated
+    events = 0
 
     for addr in remaining:
         machine.set_breakpoint(addr)
@@ -214,7 +355,7 @@ def collect_executed_addresses(
 
             if events & machine._BREAKPOINT_HIT:
                 pc = int(machine.pc)
-                executed.add(pc)
+                accumulated.add(pc)
                 remaining.discard(pc)
                 machine.clear_breakpoint(pc)
             else:
@@ -223,7 +364,32 @@ def collect_executed_addresses(
         for addr in remaining:
             machine.clear_breakpoint(addr)
 
+    return events
+
+
+def collect_executed_addresses(
+    machine: Z80Machine,
+    addresses: set[int],
+    max_steps: int = DEFAULT_MAX_STEPS,
+) -> set[int]:
+    """Execute ``machine`` and return the candidate instruction addresses hit."""
+    executed: set[int] = set()
+    _run_with_coverage(machine, addresses, executed, max_steps)
     return executed
+
+
+def record_coverage(
+    machine: Z80Machine,
+    candidate_addresses: set[int],
+    accumulated: set[int],
+    max_steps: int = DEFAULT_MAX_STEPS,
+) -> None:
+    """Run a standalone coverage scenario and update ``accumulated`` in place.
+
+    Normal pytest tests do not call this helper: session instrumentation in
+    ``conftest.py`` records addresses during :meth:`OpenDGP80Emulator.run`.
+    """
+    _run_with_coverage(machine, candidate_addresses, accumulated, max_steps)
 
 
 def generate_coverage_report(
@@ -251,7 +417,6 @@ def generate_coverage_report(
     if uncovered:
         lines.append("Uncovered addresses:")
         n = len(str(max(entries[addr][0] for addr in uncovered)))
-        print(n)
         for addr in uncovered:
             line_no, rest = entries[addr]
             # Strip the trailing comment first so any ':' inside it cannot be

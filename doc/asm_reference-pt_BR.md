@@ -77,27 +77,47 @@ registro), `TBMSG=0x0040` (mensagens de registro), `TBKEY=0x004C`
 
 ## Catálogo de sub-rotinas
 
-| Nome   | Rótulo  | Endereço | Parâmetros de entrada               | Valor de retorno           | Registradores modificados | Flags afetadas |
-|--------|---------|----------|-------------------------------------|----------------------------|---------------------------|----------------|
-| START  | START   | 0x0069   | nenhum                              | nenhum (entra no loop)     | AF, HL, SP                | todas          |
-| RST6   | RST6    | 0x00CA   | nenhum                              | nenhum (executa programa)  | todos                     | todas          |
-| INKEY  | INKEY   | 0x06A2   | nenhum                              | A = tecla ou 0xFF          | AF, BC, DE, HL            | Z              |
-| GETKEY  | GETKEY   | 0x70A    | nenhum                              | A = valor da tecla         | AF, BC, DE, HL            | Z              |
-| SETSG  | SETSG   | 0x6F1    | A = tecla bruta, C = coluna         | A = tecla convert./0xFF    | AF, HL                    | Z              |
-| ATDSP  | ATDSP   | 0x66B    | nenhum                              | nenhum (varredura única)   | AF, BC, HL                | nenhuma        |
-| DSPHL  | DSPHL   | 0x68E    | HL = valor do endereço              | nenhum                     | AF, BC, HL                | nenhuma        |
-| DSPAC  | DSPAC   | 0x698    | A = valor do dado                   | nenhum                     | AF, BC, HL                | nenhuma        |
-| DELAY  | DELAY   | 0x661    | nenhum                              | nenhum (atraso curto)      | AF                        | nenhuma        |
-| RT1   | RT1    | 0x5A7    | nenhum                              | ADDR/DATA mostrados        | AF, HL                    | nenhuma        |
-| MNAD  | MNAD   | 0x5B6    | nenhum                              | HL = endereço de ADDR      | AF, DE, HL                | nenhuma        |
-| MNDT  | MNDT   | 0x5D3    | nenhum                              | A = byte de DATA           | AF, HL                    | nenhuma        |
-| DSAD  | DSAD   | 0x5E0    | HL = valor                          | dígitos de ADDR            | AF, DE                    | nenhuma        |
-| DSDT  | DSDT   | 0x603    | A = valor                           | dígitos de DATA            | AF                        | nenhuma        |
-| CNVDS  | CNVDS   | 0x616    | nenhum                              | BUFDI de ADDR+DATA         | AF, BC, DE, HL            | nenhuma        |
-| CNVAD  | CNVAD   | 0x622    | nenhum                              | BUFDI de ADDR              | AF, BC, DE, HL            | nenhuma        |
-| CNVDT  | CNVDT   | 0x639    | nenhum                              | BUFDI+4 de DATA            | AF, BC, DE, HL            | nenhuma        |
-| CNV    | CNV     | 0x650    | DE = dígito, BC = destino buffer    | byte do buffer             | AF, BC, DE, HL            | nenhuma        |
-| TIME  | TIME   | 0x71F    | nenhum                              | nenhum (~100 ms de atraso) | BC                        | nenhuma        |
+A tabela usa o rótulo de entrada chamável como nome da rotina. “Preservado”
+significa que a rotina salva e restaura o registrador antes do retorno; flags
+só são listadas quando representam um resultado relevante para o chamador.
+
+| Nome | Endereço | Descrição | Parâmetros de entrada | Valor de retorno | Registradores modificados | Flags afetadas |
+|------|----------|-----------|------------------------|------------------|---------------------------|----------------|
+| START | 0x0069 | Inicializa pilha, buffer de display, variáveis do monitor e entra na varredura. | nenhum | Não retorna; entra em `SCAN1`. | AF, BC, HL, SP | varia |
+| SCAN1 | 0x0098 | Executa a varredura contínua dos seis dígitos e do teclado. | RAM do monitor inicializada | Não retorna normalmente. | AF, HL | varia |
+| RST6 | 0x00CA | Serviço `RST 30H`: salva estado da CPU, restaura bytes de breakpoints e volta à varredura. | Pilha contém PC interrompido; estado de BP na RAM. | Estado salvo em `0x27BA`-`0x27FF`. | todos | todas |
+| KEY0 | 0x015B | Lê a amostra de confirmação e controla o estado de debounce/liberação. | `BUFKEY`, `FLAG`, `KEY`; porta `0x20`. | Atualiza `KEY`, `FLAG` e `BUFKEY+1`. | AF, B, HL | Z, C |
+| KEY3 | 0x0183 | Procura um byte bruto da matriz em `TBKEY`. | A = amostra bruta. | Continua com tecla convertida ou limpa estado. | AF, B, HL | Z, C |
+| KEY8 | 0x01C1 | Marca uma tecla como confirmada e a despacha para `LVL0`-`LVL5`. | `LVL`, `KEY`, `FLAG`. | Transição para nível de comando. | AF | Z |
+| LVL0 | 0x01E2 | Aceita um comando do monitor e inicializa seu estado. | `KEY`. | Atualiza `CMD`, `LVL`, `CNT` e display. | AF, B, HL | Z, C |
+| LVL1 | 0x0247 | Recebe quatro dígitos de endereço e muda para a etapa do comando selecionado. | `KEY`, `CNT`, `CMD`, `ADDR`. | Endereço/estado atualizados; pode chamar `RT1`. | AF, BC, DE, HL | varia |
+| LVL2 | 0x02DE | Recebe dígitos de dado e executa INS, SUB, OUT ou escrita em registrador. | `KEY`, `CNT`, `CMD`, `DATA`. | Memória, I/O, registrador ou estado atualizado. | AF, BC, DE, HL | varia |
+| LVL3 | 0x0369 | Trata navegação DSP, seleção XRG e entrada de breakpoint/execução EXEC. | `CMD`, `KEY`, estado do monitor. | Estado atualizado ou transferência para `LVL37`. | AF, BC, DE, HL | varia |
+| LVL37 | 0x0430 | Salva endereço não-EXEC no slot indicado por `CNTAD`; ignora quando os dois slots de breakpoint estão ativos. | `KEY`, `CNTAD`, `ADDR`. | Atualiza `ADDR0`/`ADDR1`/`ADDR2`, `CNTAD`, `LVL`, `CNT`. | AF, B, DE, HL | Z, C |
+| LVL39 | 0x0471 | Salva endereço EXEC, restaura registradores do usuário e instala `RST 30H` nos breakpoints ativos. | `ADDR`, `CNTAD`, `ADDR1`, `ADDR2`, imagem de registradores salva. | Transfere para `ADDR0`; `BYTE1`/`BYTE2` preservam bytes substituídos. | todos | todas |
+| LVL4 | 0x04F0 | Trata seleção/exibição de registrador alternado XRG'. | `KEY`, imagem de registradores alternados. | Atualiza `REG`, `LVL`, `CNT` e display. | AF, BC, HL | varia |
+| LVL5 | 0x0548 | Recebe dois dígitos hexadecimais da porta para IN e OUT. | `KEY`, `CNT`, `CMD`. | Atualiza `PORT`, estado e, opcionalmente, `DATA`. | AF, BC, HL | varia |
+| RT1 | 0x05A7 | Lê o byte no endereço representado por `ADDR` e atualiza o display de dados. | `ADDR`. | `DATA` e `BUFDI` atualizados. | AF, HL | varia |
+| MNAD | 0x05B6 | Converte quatro dígitos hexadecimais de `ADDR` em endereço de 16 bits. | `ADDR[0:4]`. | HL = endereço decodificado. | AF, HL (DE preservado) | varia |
+| MNDT | 0x05D3 | Converte dois dígitos hexadecimais de `DATA` em um byte. | `DATA[0:2]`. | A = byte decodificado. | AF (HL preservado) | varia |
+| DSAD | 0x05E0 | Divide HL em quatro dígitos hexadecimais de endereço. | HL = valor de 16 bits. | `ADDR[0:4]` atualizado. | AF (DE preservado) | varia |
+| DSDT | 0x0603 | Divide A em dois dígitos hexadecimais de dado. | A = valor de byte. | `DATA[0:2]` atualizado. | AF | varia |
+| CNVDS | 0x0616 | Converte dígitos de `ADDR` e `DATA` em seis bytes de 7 segmentos. | `ADDR`, `DATA`. | `BUFDI[0:6]` atualizado. | AF, BC, DE, HL (preservados no retorno) | varia |
+| CNVAD | 0x0622 | Converte somente dígitos de `ADDR` para 7 segmentos. | `ADDR`. | `BUFDI[0:4]` atualizado. | AF, BC, DE, HL (preservados no retorno) | varia |
+| CNVDT | 0x0639 | Converte somente dígitos de `DATA` para 7 segmentos. | `DATA`. | `BUFDI[4:6]` atualizado. | AF, BC, DE, HL (preservados no retorno) | varia |
+| CNV | 0x0650 | Converte um dígito hexadecimal em byte de 7 segmentos. | DE -> dígito fonte; BC -> destino. | Byte convertido gravado em `(BC)`. | AF, BC, DE, HL | Z |
+| DELAY | 0x0661 | Produz o atraso curto da varredura. | nenhum | nenhum. | AF (preservado no retorno) | preservadas |
+| ATDSP | 0x066B | Envia os seis bytes do buffer para uma varredura do display. | `BUFDI`. | Portas do display atualizadas. | AF, BC, HL (preservados no retorno) | preservadas |
+| DSPHL | 0x068E | Mostra HL como dígitos de endereço e realiza uma varredura. | HL = endereço. | `ADDR`, `BUFDI` e portas atualizados. | AF, BC, DE, HL | varia |
+| DSPAC | 0x0698 | Mostra A como dígitos de dado e realiza uma varredura. | A = byte. | `DATA`, `BUFDI` e portas atualizados. | AF, BC, DE, HL | varia |
+| INKEY | 0x06A2 | Amostra colunas do teclado com checagem de estabilidade e converte tecla válida. | porta `0x20`; matriz do teclado. | A = tecla convertida ou `0xFF`. | AF (BC, DE, HL preservados) | Z, C |
+| SETSG | 0x06F1 | Converte amostra bruta e coluna via `TBKEY`. | A = amostra bruta; C = coluna 1 ou 2. | A = código da tecla ou `0xFF`. | AF, HL | Z, C |
+| GETKEY | 0x070A | Aguarda liberação e depois uma tecla válida, mantendo o display em varredura. | matriz do teclado e `BUFDI`. | A = tecla convertida. | AF, BC, DE, HL | varia |
+| TIME | 0x071F | Produz atraso aproximado de 100 ms mantendo o display em varredura. | `BUFDI`. | nenhum. | BC (preservado no retorno) | preservadas |
+| WRIT | 0x0800 | Grava 1 KiB da SRAM `0x2000` em uma 2732A pelo PPI. | DE = endereço base da EPROM; buffer SRAM. | Não retorna; salta ao monitor. | todos | todas |
+| DELAYE | 0x0860 | Produz o atraso do ciclo de escrita da EPROM. | nenhum | nenhum. | BC (preservado no retorno) | preservadas |
+| READ | 0x086D | Lê 1 KiB de uma 2732A pelo PPI para a SRAM `0x2000`. | DE = endereço base da EPROM. | Não retorna; salta ao monitor. | todos | todas |
+| DELAY2 | 0x08B0 | Produz o atraso do ciclo de leitura da EPROM. | nenhum | nenhum. | AF | Z |
 | WRIT   | WRIT    | 0x0800   | DE = end. inicial da EPROM          | nenhum (volta ao monitor)  | todos                     | todas          |
 | READ   | READ    | 0x086D   | DE = end. inicial da EPROM          | nenhum (volta ao monitor)  | todos                     | todas          |
 | DELAYE | DELAYE  | 0x0860   | nenhum                              | nenhum (atraso escrita)    | BC                        | nenhuma        |

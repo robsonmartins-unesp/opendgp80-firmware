@@ -75,31 +75,44 @@ displacement), `TBMSG=0x0040` (register messages), `TBKEY=0x004C`
 
 ## Subroutine catalog
 
-| Name   | Label   | Address | Entry parameters                    | Return value               | Registers modified | Flags affected |
-|--------|---------|---------|-------------------------------------|----------------------------|--------------------|----------------|
-| START  | START   | 0x0069  | none                                | none (enters scan loop)    | AF, HL, SP         | all            |
-| RST6   | RST6    | 0x00CA  | none                                | none (runs user program)   | all                | all            |
-| INKEY  | INKEY   | 0x06A2  | none                                | A = key value or 0xFF      | AF, BC, DE, HL     | Z              |
-| GETKEY  | GETKEY   | 0x70A   | none                                | A = key value              | AF, BC, DE, HL     | Z              |
-| SETSG  | SETSG   | 0x6F1   | A = raw key, C = column             | A = converted key / 0xFF   | AF, HL             | Z              |
-| ATDSP  | ATDSP   | 0x66B   | none                                | none (single display scan) | AF, BC, HL         | none           |
-| DSPHL  | DSPHL   | 0x68E   | HL = address value                  | none                       | AF, BC, HL         | none           |
-| DSPAC  | DSPAC   | 0x698   | A = data value                      | none                       | AF, BC, HL         | none           |
-| DELAY  | DELAY   | 0x661   | none                                | none (short delay)         | AF                 | none           |
-| RT1   | RT1    | 0x5A7   | none                                | ADDR/DATA shown            | AF, HL             | none           |
-| MNAD  | MNAD   | 0x5B6   | none                                | HL = address from ADDR     | AF, DE, HL         | none           |
-| MNDT  | MNDT   | 0x5D3   | none                                | A = byte from DATA         | AF, HL             | none           |
-| DSAD  | DSAD   | 0x5E0   | HL = value                          | ADDR digits                | AF, DE             | none           |
-| DSDT  | DSDT   | 0x603   | A = value                           | DATA digits                | AF                 | none           |
-| CNVDS  | CNVDS   | 0x616   | none                                | BUFDI from ADDR+DATA       | AF, BC, DE, HL     | none           |
-| CNVAD  | CNVAD   | 0x622   | none                                | BUFDI from ADDR            | AF, BC, DE, HL     | none           |
-| CNVDT  | CNVDT   | 0x639   | none                                | BUFDI+4 from DATA          | AF, BC, DE, HL     | none           |
-| CNV    | CNV     | 0x650   | DE = digit, BC = buffer dest        | buffer byte                | AF, BC, DE, HL     | none           |
-| TIME  | TIME   | 0x71F   | none                                | none (~100 ms delay)       | BC                 | none           |
-| WRIT   | WRIT    | 0x0800  | DE = EPROM start address            | none (jumps to monitor)    | all                | all            |
-| READ   | READ    | 0x086D  | DE = EPROM start address            | none (jumps to monitor)    | all                | all            |
-| DELAYE | DELAYE  | 0x0860  | none                                | none (EPROM write delay)   | BC                 | none           |
-| DELAY2 | DELAY2  | 0x08B0  | none                                | none (EPROM read delay)    | AF                 | none           |
+The table uses the callable entry label as the routine name. “Preserved” means
+the routine saves and restores the register before returning; flags are only
+listed when a caller can observe a meaningful result from the routine itself.
 
-The command-level dispatch (`LVL0`-`LVL5`) lives at `0x01E2`-`0x05A4` and the
-keyboard decode (`KEY0`-`KEY8`) at `0x015B`-`0x01C7`.
+| Name | Address | Description | Input parameters | Return value | Registers modified | Flags affected |
+|------|---------|-------------|------------------|--------------|--------------------|----------------|
+| START | 0x0069 | Initializes the stack, display buffer, monitor variables, and enters scanning. | none | Does not return; enters `SCAN1`. | AF, BC, HL, SP | varies |
+| SCAN1 | 0x0098 | Performs the continuous six-digit display and keyboard scan. | initialized monitor RAM | Does not return normally. | AF, HL | varies |
+| RST6 | 0x00CA | `RST 30H` service: saves CPU state, restores installed breakpoint bytes, and returns to monitor scanning. | Stack contains interrupted PC; breakpoint RAM state. | Saved state at `0x27BA`-`0x27FF`. | all | all |
+| KEY0 | 0x015B | Reads the confirmation sample and controls key release/debounce state. | `BUFKEY`, `FLAG`, `KEY`; port `0x20`. | Updates `KEY`, `FLAG`, and `BUFKEY+1`. | AF, B, HL | Z, C |
+| KEY3 | 0x0183 | Looks up a raw matrix byte in `TBKEY`. | A = raw sample. | Continues with converted key or clears key state. | AF, B, HL | Z, C |
+| KEY8 | 0x01C1 | Marks a key confirmed and dispatches it to `LVL0`-`LVL5`. | `LVL`, `KEY`, `FLAG`. | Command-level transition. | AF | Z |
+| LVL0 | 0x01E2 | Accepts a monitor command and initializes its state. | `KEY`. | Updates `CMD`, `LVL`, `CNT`, display state. | AF, B, HL | Z, C |
+| LVL1 | 0x0247 | Receives four address digits and transitions to the selected command stage. | `KEY`, `CNT`, `CMD`, `ADDR`. | Updated address/state; may call `RT1`. | AF, BC, DE, HL | varies |
+| LVL2 | 0x02DE | Receives data digits and executes INS, SUB, OUT, or register writes. | `KEY`, `CNT`, `CMD`, `DATA`. | Updated memory, I/O, register, or state. | AF, BC, DE, HL | varies |
+| LVL3 | 0x0369 | Handles DSP navigation, XRG selection, and EXEC breakpoint/execution entry. | `CMD`, `KEY`, monitor state. | Updated command state or transfer to `LVL37`. | AF, BC, DE, HL | varies |
+| LVL37 | 0x0430 | Stores a non-EXEC entered address in the slot selected by `CNTAD`; ignores it when two breakpoint slots are already active. | `KEY`, `CNTAD`, `ADDR`. | Updates `ADDR0`/`ADDR1`/`ADDR2`, `CNTAD`, `LVL`, `CNT`. | AF, B, DE, HL | Z, C |
+| LVL39 | 0x0471 | Saves the EXEC address, restores user registers, and installs `RST 30H` at active breakpoint addresses. | `ADDR`, `CNTAD`, `ADDR1`, `ADDR2`, saved register image. | Transfers execution to `ADDR0`; `BYTE1`/`BYTE2` preserve replaced bytes. | all | all |
+| LVL4 | 0x04F0 | Handles XRG' alternate-register selection and display. | `KEY`, alternate register image. | Updated `REG`, `LVL`, `CNT`, display. | AF, BC, HL | varies |
+| LVL5 | 0x0548 | Receives two hexadecimal I/O-port digits for IN and OUT. | `KEY`, `CNT`, `CMD`. | Updated `PORT`, state, and optionally `DATA`. | AF, BC, HL | varies |
+| RT1 | 0x05A7 | Reads the byte at the address represented by `ADDR` and refreshes data display state. | `ADDR`. | `DATA` and `BUFDI` updated. | AF, HL | varies |
+| MNAD | 0x05B6 | Converts four hexadecimal `ADDR` digits to a 16-bit address. | `ADDR[0:4]`. | HL = decoded address. | AF, HL (DE preserved) | varies |
+| MNDT | 0x05D3 | Converts two hexadecimal `DATA` digits to one byte. | `DATA[0:2]`. | A = decoded byte. | AF (HL preserved) | varies |
+| DSAD | 0x05E0 | Splits HL into four hexadecimal address digits. | HL = 16-bit value. | `ADDR[0:4]` updated. | AF (DE preserved) | varies |
+| DSDT | 0x0603 | Splits A into two hexadecimal data digits. | A = byte value. | `DATA[0:2]` updated. | AF | varies |
+| CNVDS | 0x0616 | Converts `ADDR` and `DATA` digits to six 7-segment bytes. | `ADDR`, `DATA`. | `BUFDI[0:6]` updated. | AF, BC, DE, HL (preserved on return) | varies |
+| CNVAD | 0x0622 | Converts only `ADDR` digits to 7-segment bytes. | `ADDR`. | `BUFDI[0:4]` updated. | AF, BC, DE, HL (preserved on return) | varies |
+| CNVDT | 0x0639 | Converts only `DATA` digits to 7-segment bytes. | `DATA`. | `BUFDI[4:6]` updated. | AF, BC, DE, HL (preserved on return) | varies |
+| CNV | 0x0650 | Converts one hexadecimal digit to its 7-segment byte. | DE -> source digit; BC -> destination. | Converted byte written to `(BC)`. | AF, BC, DE, HL | Z |
+| DELAY | 0x0661 | Provides the short scan delay. | none | none. | AF (preserved on return) | preserved |
+| ATDSP | 0x066B | Outputs all six display-buffer bytes in one scan cycle. | `BUFDI`. | Display ports updated. | AF, BC, HL (preserved on return) | preserved |
+| DSPHL | 0x068E | Displays HL as address digits and performs one scan. | HL = address. | `ADDR`, `BUFDI`, display ports updated. | AF, BC, DE, HL | varies |
+| DSPAC | 0x0698 | Displays A as data digits and performs one scan. | A = byte. | `DATA`, `BUFDI`, display ports updated. | AF, BC, DE, HL | varies |
+| INKEY | 0x06A2 | Samples keyboard columns with stability checks and converts a valid key. | port `0x20`; keyboard matrix. | A = converted key or `0xFF`. | AF (BC, DE, HL preserved) | Z, C |
+| SETSG | 0x06F1 | Converts a raw matrix sample and column number using `TBKEY`. | A = raw sample; C = column 1 or 2. | A = key code or `0xFF`. | AF, HL | Z, C |
+| GETKEY | 0x070A | Waits for a release, then waits for a valid pressed key while scanning displays. | keyboard matrix and `BUFDI`. | A = converted key. | AF, BC, DE, HL | varies |
+| TIME | 0x071F | Provides an approximately 100 ms delay while keeping the display scanned. | `BUFDI`. | none. | BC (preserved on return) | preserved |
+| WRIT | 0x0800 | Programs 1 KiB from SRAM `0x2000` to a 2732A through the PPI. | DE = EPROM base address; SRAM buffer. | Does not return; jumps to monitor. | all | all |
+| DELAYE | 0x0860 | Provides the EPROM write-cycle delay. | none | none. | BC (preserved on return) | preserved |
+| READ | 0x086D | Reads 1 KiB from a 2732A through the PPI into SRAM `0x2000`. | DE = EPROM base address. | Does not return; jumps to monitor. | all | all |
+| DELAY2 | 0x08B0 | Provides the EPROM read-cycle delay. | none | none. | AF | Z |
