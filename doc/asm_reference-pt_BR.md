@@ -72,8 +72,8 @@ registro), `TBMSG=0x0040` (mensagens de registro), `TBKEY=0x004C`
 | 0x10-0x1F     | Varredura do display / teclado | Seleção de dígito/coluna      |
 | 0x20-0x2F     | Leitura do teclado      | Leitura da matriz do teclado         |
 | 0x30-0x5F     | Livre para expansão     | não usado                            |
-| 0x60-0x6F     | USART 82C51             | não usado pelo monitor               |
-| 0x70-0x7F     | PPI 82C55               | usado pelo gravador EPROM (GEP32)    |
+| 0x60-0x6F     | USART 82C51             | usado pelo monitor para carga automática USB (CHK_LOAD/LOAD_USB) |
+| 0x70-0x7F     | PPI 82C55               | usado pelo gravador EPROM (GEP32)                                |
 
 ## Catálogo de sub-rotinas
 
@@ -106,6 +106,10 @@ só são listadas quando representam um resultado relevante para o chamador.
 | CNVAD | 0x0622 | Converte somente dígitos de `ADDR` para 7 segmentos. | `ADDR`. | `BUFDI[0:4]` atualizado. | AF, BC, DE, HL (preservados no retorno) | varia |
 | CNVDT | 0x0639 | Converte somente dígitos de `DATA` para 7 segmentos. | `DATA`. | `BUFDI[4:6]` atualizado. | AF, BC, DE, HL (preservados no retorno) | varia |
 | CNV | 0x0650 | Converte um dígito hexadecimal em byte de 7 segmentos. | DE -> dígito fonte; BC -> destino. | Byte convertido gravado em `(BC)`. | AF, BC, DE, HL | Z |
+| CHKLD | 0x08B6 | Verifica o bit /DSR da porta de status do 82C51 (botão LOAD da E51-USB). Salta para LDUSB quando /DSR ativo. | nenhum | Não retorna se /DSR ativo; retorna via RET se inativo. | AF | C |
+| LDUSB | 0x08C3 | Recebe programa via 82C51 e grava na RAM a partir de 0x2800. Protocolo: tamanho de 2 bytes big-endian + dados. Salta para 0x2800 após conclusão. Aborta para SCAN1 se tamanho é 0 ou > 0x7800. | nenhum | Não retorna; salta para 0x2800 em caso de sucesso ou SCAN1 em caso de aborto. | todos | varia |
+| SERINI | 0x091D | Inicializa 82C51 em modo 16x, 8N1, Tx+Rx habilitados. | nenhum | nenhum. | AF | varia |
+| SERRX | 0x0926 | Aguarda RxRDY (bit 1 do status) e lê um byte da porta de dados do 82C51. | nenhum | A = byte recebido. | AF | Z |
 | DELAY | 0x0661 | Produz o atraso curto da varredura. | nenhum | nenhum. | AF (preservado no retorno) | preservadas |
 | ATDSP | 0x066B | Envia os seis bytes do buffer para uma varredura do display. | `BUFDI`. | Portas do display atualizadas. | AF, BC, HL (preservados no retorno) | preservadas |
 | DSPHL | 0x068E | Mostra HL como dígitos de endereço e realiza uma varredura. | HL = endereço. | `ADDR`, `BUFDI` e portas atualizados. | AF, BC, DE, HL | varia |

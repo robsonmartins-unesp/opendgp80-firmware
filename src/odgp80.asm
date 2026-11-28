@@ -167,8 +167,10 @@ SCAN2:  LD      A,(HL)                                                          
         CP      $0F7                                                              ;00B1
         JP      Z,KEY0                                                            ;00B3
 SCAN4:  INC     HL                                                                ;00B6
-        CALL    DELAY           ;SCAN DELAY                                       ;00B7
-        CALL    DELAY                                                             ;00BA
+        CALL    CHKLD           ;CHECK IF LOAD BUTTON                             ;00B7
+        NOP                     ;      IS PRESSED (E51-USB)                       ;00BA
+        NOP                                                                       ;00BB
+        NOP                                                                       ;00BC
         LD      A,$0FF          ;CLEAR DISPLAY                                    ;00BD
         OUT     ($10),A                                                           ;00BF
         LD      A,(VSCAN)                                                         ;00C1
@@ -1224,5 +1226,87 @@ DELAY2: LD      A,$0FF          ;LOAD COUNTER                                   
 DEL3:   DEC     A               ;DECREMENT COUNTER                                ;08B2
         JR      NZ,DEL3         ;CONTINUE COUNTING OR                             ;08B3
         RET                     ;TIME COMPLETED                                   ;08B5
+
+;**********************************************************************
+;* USB LOAD - Automatic load via LOAD button on E51-USB board         *
+;**********************************************************************
+
+; CHKLD: Checks /DSR of 82C51 (LOAD button on E51-USB board).
+;        If /DSR == 0 (active), jumps to LDUSB.
+;        Otherwise, preserves original delay and returns.
+CHKLD:  IN      A,($61)         ;READ 82C51 STATUS                                ;08B6
+        RLCA                    ;BIT 7 (DSR) TO CARRY                             ;08B8
+        JP      C,LDUSB         ;IF /DSR ACTIVE, LOAD PROGRAM                     ;08B9
+        CALL    DELAY           ;PRESERVE ORIGINAL DELAY                          ;08BC
+        CALL    DELAY                                                             ;08BF
+        RET                                                                       ;08C2
+
+; LDUSB: Receives program via 82C51 and writes to RAM starting at 0x2800.
+;        Protocol: 2-byte size (big-endian) + data.
+LDUSB:  LD      HL,BUFDI        ;WRITE "USb Ld" TO DISPLAY BUFFER                 ;08C3
+        LD      (HL),$C1        ;U                                                ;08C6
+        INC     HL                                                                ;08C8
+        LD      (HL),$92        ;S                                                ;08C9
+        INC     HL                                                                ;08CB
+        LD      (HL),$83        ;b                                                ;08CC
+        INC     HL                                                                ;08CE
+        LD      (HL),$FF        ;space                                            ;08CF
+        INC     HL                                                                ;08D1
+        LD      (HL),$C6        ;L                                                ;08D2
+        INC     HL                                                                ;08D4
+        LD      (HL),$A1        ;d                                                ;08D5
+        CALL    ATDSP           ;SHOW ON DISPLAYS                                 ;08D7
+        CALL    SERINI          ;INIT 82C51 (16X, 8N1, TX+RX)                     ;08DA
+        CALL    SERRX           ;READ SIZE BYTE 1                                 ;08DD
+        LD      H,A                                                               ;08E0
+        CALL    SERRX           ;READ SIZE BYTE 2                                 ;08E1
+        LD      L,A                                                               ;08E4
+
+        LD      A,H             ;CHECK SIZE == 0                                  ;08E5
+        OR      L                                                                 ;08E6
+        JR      Z,LDABRT        ;IF ZERO, ABORT                                   ;08E7
+        LD      A,H             ;CHECK SIZE <= 0x7800 (32KB RAM from 0x2800)      ;08E9
+        CP      $78                                                               ;08EA
+        JR      C,LDOK          ;H < 0x78: VALID                                  ;08EC
+        JR      NZ,LDABRT       ;H > 0x78: INVALID                                ;08EE
+        LD      A,L             ;H == 0x78: CHECK L                               ;08F0
+        CP      $01                                                               ;08F1
+        JR      NC,LDABRT      ;L >= 1: SIZE > 0x7800, INVALID                    ;08F3
+LDOK:   LD      DE,$2800       ;DESTINATION ADDRESS IN RAM                        ;08F5
+LDLOOP: LD      A,H            ;CHECK IF SIZE == 0                                ;08F8
+        OR      L                                                                 ;08F9
+        JR      Z,LDDONE       ;IF ZERO, DONE                                     ;08FA
+        CALL    SERRX          ;READ A BYTE                                       ;08FC
+        LD      (DE),A         ;WRITE TO RAM                                      ;08FF
+        INC     DE             ;NEXT ADDRESS                                      ;0900
+        DEC     HL             ;DECREMENT COUNTER                                 ;0901
+        JR      LDLOOP         ;REPEAT                                            ;0902
+LDDONE: LD      A,$0FF         ;CLEAR DISPLAYS (LIKE EXEC)                        ;0904
+        OUT     ($00),A                                                           ;0906
+        OUT     ($10),A                                                           ;0908
+        LD      HL,BUFDI                                                          ;090A
+        LD      B,6                                                               ;090D
+LDCLR:  LD      (HL),A                                                            ;090F
+        INC     HL                                                                ;0910
+        DEC     B                                                                 ;0911
+        JR      NZ,LDCLR                                                          ;0912
+        CALL    CNVDS                                                             ;0914
+        JP      $2800          ;EXECUTE LOADED PROGRAM                            ;0917
+LDABRT: JP      SCAN1          ;ABORT LOAD AND RETURN TO MONITOR                  ;091A
+                                                                                       
+; SERINI: Initializes 82C51 in mode 16x, 8N1, Tx and Rx enabled.                       
+SERINI: LD      A,$4E          ;MODE: 8N1, 16X                                    ;091D
+        OUT     ($61),A                                                           ;091F
+        LD      A,$05          ;COMMAND: ENABLE TX + RX                           ;0921
+        OUT     ($61),A                                                           ;0923
+        RET                                                                       ;0925
+                                                                                       
+; SERRX: Waits for RxRDY and reads a byte from 82C51 data port.                        
+;        Returns byte in A.                                                            
+SERRX:  IN      A,($61)        ;READ STATUS                                       ;0926
+        AND     $02            ;CHECK BIT 1 (RXRDY)                               ;0926
+        JR      Z,SERRX        ;WAIT FOR DATA READY                               ;092A
+        IN      A,($60)        ;READ DATA                                         ;092C
+        RET                                                                       ;092E
 
         END

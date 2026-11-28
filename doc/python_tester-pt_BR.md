@@ -164,6 +164,7 @@ Funções em `tests/odgp80_emu.py`:
 | `tests/test_keyboard.py` | Confirmação de matriz KEY0-KEY8, caminhos LVL0-LVL5, estado EXEC/breakpoints, navegação, XRG/XRG', IN/OUT, `INKEY` e `GETKEY`. |
 | `tests/test_display.py` | `CNV`, `CNVDS`, `CNVAD`, `CNVDT` e helpers de saída (`ATDSP`, `DSPHL`, `DSPAC`). |
 | `tests/test_gep32a.py` | Ciclos PPI de `WRIT`/`READ` do GEP32A/2732A e transferência SRAM/EPROM. |
+| `tests/test_usb_load.py` | Sub-rotina USB LOAD: polling de /DSR por CHK_LOAD, USART_INIT, USART_RECV, integração LOAD_USB (tamanho + dados → RAM → JP 0x2800), aborto em tamanho inválido. |
 
 ## Catálogo de testes
 
@@ -241,6 +242,18 @@ executado pelo pytest como um caso independente.
 | `test_writ_writes_full_eprom` | `WRIT`, `DELAYE` | Modelo PPI recebe bytes do buffer de transferência SRAM. |
 | `test_read_first_read_cycle` | `READ`, `DELAY2` | Primeiro ciclo PPI de leitura dirige endereço EPROM solicitado. |
 | `test_read_full_eprom` | `READ`, `DELAY2` | Conteúdo da EPROM modelada é copiado para SRAM. |
+
+### `tests/test_usb_load.py`
+
+| Teste | Rotinas relacionadas | Comportamento esperado |
+|-------|----------------------|------------------------|
+| `test_chk_load_dsr_inactive_returns_to_scan` | `CHKLD`, `DELAY` | /DSR inativo → executa DELAYs e retorna ao chamador. |
+| `test_chk_load_dsr_active_jumps_to_load_usb` | `CHKLD`, `LDUSB` | /DSR ativo → salta para LOAD_USB (0x08C3). |
+| `test_usart_init_writes_control_bytes` | `SERINI` | Escreve 0x4E e depois 0x05 na porta 0x61. |
+| `test_usart_recv_waits_for_rxrdy_then_reads` | `SERRX` | Aguarda RxRDY e lê byte de dados da porta 0x60. |
+| `test_load_usb_receives_count_and_data_jumps` | `LDUSB`, `SERRX`, `ATDSP`, `CNVDS` | Recebe tamanho + dados, grava na RAM a partir de 0x2800, salta para 0x2800. |
+| `test_load_usb_size_zero_aborts_to_scan1` | `LDUSB` | Tamanho == 0 → aborta e retorna ao SCAN1. |
+| `test_load_usb_size_exceeds_ram_aborts_to_scan1` | `LDUSB` | Tamanho > 0x7800 → aborta e retorna ao SCAN1. |
 
 ## Como escrever novos casos de teste
 

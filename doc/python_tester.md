@@ -160,6 +160,7 @@ Functions in `tests/odgp80_emu.py`:
 | `tests/test_monitor.py` | Reset/startup, scan loop, RST6 breakpoint restoration, timing, monitor utilities, and execution-limit behavior. |
 | `tests/test_keyboard.py` | KEY0-KEY8 matrix confirmation, LVL0-LVL5 command paths, EXEC/breakpoint state, navigation, XRG/XRG', IN/OUT, `INKEY`, and `GETKEY`. |
 | `tests/test_display.py` | `CNV`, `CNVDS`, `CNVAD`, `CNVDT`, and display-output helpers (`ATDSP`, `DSPHL`, `DSPAC`). |
+| `tests/test_usb_load.py` | USB LOAD subroutine: CHK_LOAD /DSR polling, USART_INIT, USART_RECV, LOAD_USB integration (size + data → RAM → JP 0x2800), abort on invalid size. |
 | `tests/test_gep32a.py` | GEP32A/2732A `WRIT` and `READ` PPI bus cycles and SRAM/EPROM transfer behavior. |
 
 ## Test catalog
@@ -238,6 +239,18 @@ executed pytest case.
 | `test_writ_writes_full_eprom` | `WRIT`, `DELAYE` | PPI model receives bytes from the SRAM transfer buffer. |
 | `test_read_first_read_cycle` | `READ`, `DELAY2` | First PPI read cycle drives the requested EPROM address. |
 | `test_read_full_eprom` | `READ`, `DELAY2` | Modelled EPROM contents are copied into SRAM. |
+
+### `tests/test_usb_load.py`
+
+| Test | Related routines | Expected behavior |
+|------|------------------|-------------------|
+| `test_chk_load_dsr_inactive_returns_to_scan` | `CHKLD`, `DELAY` | /DSR inactive → executes DELAYs and returns to caller. |
+| `test_chk_load_dsr_active_jumps_to_load_usb` | `CHKLD`, `LDUSB` | /DSR active → jumps to LOAD_USB (0x08C3). |
+| `test_usart_init_writes_control_bytes` | `SERINI` | Writes 0x4E then 0x05 to port 0x61. |
+| `test_usart_recv_waits_for_rxrdy_then_reads` | `SERRX` | Waits for RxRDY then reads data byte from port 0x60. |
+| `test_load_usb_receives_count_and_data_jumps` | `LDUSB`, `SERRX`, `ATDSP`, `CNVDS` | Receives size + data, writes to RAM from 0x2800, jumps to 0x2800. |
+| `test_load_usb_size_zero_aborts_to_scan1` | `LDUSB` | Size == 0 → aborts and returns to SCAN1. |
+| `test_load_usb_size_exceeds_ram_aborts_to_scan1` | `LDUSB` | Size > 0x7800 → aborts and returns to SCAN1. |
 
 ## How to write new test cases
 

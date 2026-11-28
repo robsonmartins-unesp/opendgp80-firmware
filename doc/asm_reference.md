@@ -70,8 +70,8 @@ displacement), `TBMSG=0x0040` (register messages), `TBKEY=0x004C`
 | 0x10-0x1F     | Display scan / keyboard | Digit/column select                 |
 | 0x20-0x2F     | Keyboard read           | Matrix keyboard read                |
 | 0x30-0x5F     | Free for expansion      | unused                              |
-| 0x60-0x6F     | USART 82C51             | unused by the monitor               |
-| 0x70-0x7F     | PPI 82C55               | used by the EPROM writer (GEP32)    |
+| 0x60-0x6F     | USART 82C51             | used by the monitor for USB auto-load (CHK_LOAD/LOAD_USB) |
+| 0x70-0x7F     | PPI 82C55               | used by the EPROM writer (GEP32)                          |
 
 ## Subroutine catalog
 
@@ -104,6 +104,10 @@ listed when a caller can observe a meaningful result from the routine itself.
 | CNVAD | 0x0622 | Converts only `ADDR` digits to 7-segment bytes. | `ADDR`. | `BUFDI[0:4]` updated. | AF, BC, DE, HL (preserved on return) | varies |
 | CNVDT | 0x0639 | Converts only `DATA` digits to 7-segment bytes. | `DATA`. | `BUFDI[4:6]` updated. | AF, BC, DE, HL (preserved on return) | varies |
 | CNV | 0x0650 | Converts one hexadecimal digit to its 7-segment byte. | DE -> source digit; BC -> destination. | Converted byte written to `(BC)`. | AF, BC, DE, HL | Z |
+| CHKLD | 0x08B6 | Polls /DSR bit of 82C51 status port (LOAD button on E51-USB). Jumps to LDUSB when /DSR active. | none | Does not return if /DSR active; returns via RET if inactive. | AF | C |
+| LDUSB | 0x08C3 | Receives program via 82C51 and writes to RAM from 0x2800. Protocol: 2-byte big-endian size + data. Jumps to 0x2800 after completion. Aborts to SCAN1 if size is 0 or > 0x7800. | none | Does not return; jumps to 0x2800 on success or SCAN1 on abort. | all | varies |
+| SERINI | 0x091D | Initializes 82C51 in mode 16x, 8N1, Tx+Rx enabled. | none | none. | AF | varies |
+| SERRX | 0x0926 | Waits for RxRDY (bit 1 of status) then reads a byte from 82C51 data port. | none | A = received byte. | AF | Z |
 | DELAY | 0x0661 | Provides the short scan delay. | none | none. | AF (preserved on return) | preserved |
 | ATDSP | 0x066B | Outputs all six display-buffer bytes in one scan cycle. | `BUFDI`. | Display ports updated. | AF, BC, HL (preserved on return) | preserved |
 | DSPHL | 0x068E | Displays HL as address digits and performs one scan. | HL = address. | `ADDR`, `BUFDI`, display ports updated. | AF, BC, DE, HL | varies |

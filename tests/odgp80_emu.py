@@ -99,6 +99,12 @@ ADDR_DELAYE: int = 0x0860
 ADDR_READ: int = 0x086D
 ADDR_DELAY2: int = 0x08B0
 
+# USB load routine addresses (src/odgp80.asm).
+ADDR_CHK_LOAD: int = 0x08B6
+ADDR_LOAD_USB: int = 0x08C3
+ADDR_USART_INIT: int = 0x091D
+ADDR_USART_RECV: int = 0x0926
+
 # Monitor command equates (src/odgp80.asm).
 CMD_IN: int = 0x06
 CMD_OUT: int = 0x07
@@ -226,6 +232,8 @@ class OpenDGP80Emulator:
             return self._input_handlers[port_low](port_low) & 0xFF
         if port_low == PORT_KEYBOARD_READ:
             return self.keyboard_value
+        if port_low == PORT_USART_CONTROL:
+            return 0x00  # DSR inactive, no RxRDY (default state of 82C51 status)
         return 0xFF  # open bus for unmapped ports
 
     def _on_output(self, port: int, value: int) -> None:
