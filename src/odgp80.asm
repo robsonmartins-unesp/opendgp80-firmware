@@ -47,6 +47,7 @@ VSCAN:          EQU     $27DF   ;SCAN VALUE
 ADDR:           EQU     $27E0   ;ADDRESS DIGITS
 DATA:           EQU     $27E4   ;DATA DIGITS
 PORT:           EQU     $27E6   ;PORT ADDRESS
+WREER:          EQU     $9F00   ;EEPROM WRITE STUB CODE
 
 ;COMMANDS:
 
@@ -1308,5 +1309,74 @@ SERRX:  IN      A,($61)        ;READ STATUS                                     
         JR      Z,SERRX        ;WAIT FOR DATA READY                               ;092A
         IN      A,($60)        ;READ DATA                                         ;092C
         RET                                                                       ;092E
+
+;**********************************************************************
+;* WRITE EEPROM - Write a byte to the EEPROM user area                *
+;**********************************************************************
+
+;WRITEE: WRITE A BYTE TO EEPROM USER AREA (1000H-1FFFH)
+;        ENTRY: A = DATA BYTE, HL = DESTINATION ADDRESS (1000H-1FFFH)
+;        EXIT:  CY=0 SUCCESS, CY=1 ADDRESS OUT OF RANGE (NO WRITE)
+;        NOTE: THE WRITE STUB (WRITE + DELAY + RET) IS COPIED TO RAM
+;              BEFORE EXECUTION SO THAT NO INSTRUCTION FETCHES OCCUR
+;              FROM THE EEPROM WHILE IT IS BUSY WITH THE INTERNAL WRITE
+;              CYCLE.  THE DELAY LOOP IS INLINE IN THE STUB TO AVOID A
+;              CALL BACK TO EEPROM-RESIDENT CODE WHILE THE EEPROM IS
+;              BUSY.
+;        Registers are saved in TMP* RAM locations (not on the stack) during
+;        the copy phase.
+WRITEE: DI                     ;DISABLE INTERRUPTS DURING WRITE CYCLE             ;092F
+        ; SAVE REGISTERS                                         
+        PUSH    AF                                                                ;0930
+        PUSH    HL                                                                ;0931
+        PUSH    BC                                                                ;0932
+        PUSH    DE                                                                ;0933
+        ; CHECK ADDRESS RANGE (1000H-1FFFH)
+        LD      A,H                                                               ;0934
+        CP      $10            ;HL < 1000H?                                       ;0935
+        JP      C,WEREJ                                                           ;0937
+        CP      $20            ;HL >= 2000H?                                      ;093A
+        JP      NC,WEREJ                                                          ;093C
+        ; COPY WRITE STUB (15 BYTES) TO WREER IN RAM                                   
+        LD      HL,WEESRC                                                         ;093F
+        LD      DE,WREER                                                          ;0942
+        LD      B,15                                                              ;0945
+CPYSTB: LD      A,(HL)                                                            ;0947
+        LD      (DE),A                                                            ;0948
+        INC     HL                                                                ;0949
+        INC     DE                                                                ;094A
+        DEC     B                                                                 ;094B
+        JR      NZ,CPYSTB                                                         ;094C
+        ; RESTORE REGISTERS
+        POP     DE                                                                ;094E
+        POP     BC                                                                ;094F
+        POP     HL                                                                ;0950
+        POP     AF                                                                ;0951
+        ; JUMP TO RAM STUB: NO INSTRUCTION FETCHES FROM EEPROM DURING WRITE CYCLE
+        JP      WREER                                                             ;0962
+                                                                                       
+; WRITE STUB THAT EXECUTES FROM RAM (15 BYTES)                                         
+WEESRC: LD      (HL),A         ;MEMORY-MAPPED EEPROM WRITE (/WE PULSE)            ;0955
+        ; EEPROM WRITE CYCLE DELAY (~10 MS AT 3.58 MHZ)                                
+        PUSH    BC             ;PRESERVE BC ACROSS DELAY                          ;0956
+        LD      B,$0A          ;OUTER LOOP CONSTANT                               ;0957
+EED1:   LD      C,$FF          ;INNER LOOP CONSTANT                               ;0959
+EED2:   DEC     C              ;DECREMENT INNER COUNTER                           ;095B
+        JR      NZ,EED2        ;CONTINUE COUNTING                                 ;095C
+        DEC     B              ;DECREMENT OUTER COUNTER                           ;095E
+        JR      NZ,EED1        ;REPEAT IF NOT ZERO                                ;095F
+        POP     BC             ;RESTORE BC                                        ;0961
+        ; SUCCESS WRITE                                                                
+        XOR     A              ;CY=0 SUCCESS                                      ;0962
+        RET                                                                       ;0963
+                                                                                       
+WEREJ:                                                                                 
+        ; RESTORE REGISTERS
+        POP     DE                                                                ;0964
+        POP     BC                                                                ;0965
+        POP     HL                                                                ;0966
+        POP     AF                                                                ;0967
+        SCF                    ;CY=1 ADDRESS OUT OF RANGE                         ;0968
+        RET                                                                       ;0969
 
         END

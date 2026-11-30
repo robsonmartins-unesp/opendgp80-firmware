@@ -160,8 +160,9 @@ Functions in `tests/odgp80_emu.py`:
 | `tests/test_monitor.py` | Reset/startup, scan loop, RST6 breakpoint restoration, timing, monitor utilities, and execution-limit behavior. |
 | `tests/test_keyboard.py` | KEY0-KEY8 matrix confirmation, LVL0-LVL5 command paths, EXEC/breakpoint state, navigation, XRG/XRG', IN/OUT, `INKEY`, and `GETKEY`. |
 | `tests/test_display.py` | `CNV`, `CNVDS`, `CNVAD`, `CNVDT`, and display-output helpers (`ATDSP`, `DSPHL`, `DSPAC`). |
-| `tests/test_usb_load.py` | USB LOAD subroutine: CHK_LOAD /DSR polling, USART_INIT, USART_RECV, LOAD_USB integration (size + data → RAM → JP 0x2800), abort on invalid size. |
+| `tests/test_usb_load.py` | USB LOAD subroutine: CHKLD /DSR polling, SERINI, SERRX, LDUSB integration (size + data → RAM → JP 0x2800), abort on invalid size. |
 | `tests/test_gep32a.py` | GEP32A/2732A `WRIT` and `READ` PPI bus cycles and SRAM/EPROM transfer behavior. |
+| `tests/test_eeprom.py` | EEPROM write subroutine `WRITEE` (0x092F) and delay `EEDLY`: valid writes, address rejection, register preservation (including BC and DE), full success path, delay cycle. The write stub is copied to RAM before execution so no instruction fetches occur from EEPROM during the internal write cycle. |
 
 ## Test catalog
 
@@ -239,6 +240,20 @@ executed pytest case.
 | `test_writ_writes_full_eprom` | `WRIT`, `DELAYE` | PPI model receives bytes from the SRAM transfer buffer. |
 | `test_read_first_read_cycle` | `READ`, `DELAY2` | First PPI read cycle drives the requested EPROM address. |
 | `test_read_full_eprom` | `READ`, `DELAY2` | Modelled EPROM contents are copied into SRAM. |
+
+### `tests/test_eeprom.py`
+
+| Test | Related routines | Expected behavior |
+|------|------------------|-------------------|
+| `test_write_valid_boundary_low` | `WRITEE` | Writes byte to the lowest valid address (0x1000). |
+| `test_write_valid_boundary_high` | `WRITEE` | Writes byte to the highest valid address (0x1FFF). |
+| `test_write_valid_interior` | `WRITEE` | Writes byte to an interior address (0x1500). |
+| `test_write_reject_below_range` | `WRITEE` | Rejects address below 0x1000 (CY=1, no write). |
+| `test_write_reject_at_zero` | `WRITEE` | Rejects address 0x0000 (CY=1, no write). |
+| `test_write_reject_at_or_above_2000` | `WRITEE` | Rejects address at/above 0x2000 (CY=1, no write). |
+| `test_registers_preserved_on_success` | `WRITEE` | All registers preserved on successful write. |
+| `test_registers_preserved_on_reject` | `WRITEE` | All registers preserved when address is rejected. |
+| `test_write_success_full_path` | `WRITEE` | Full success path: inline delay, `XOR A` (CY=0) then `RET`. |
 
 ### `tests/test_usb_load.py`
 

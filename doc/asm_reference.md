@@ -25,12 +25,14 @@ Source organization:
 | 0x1000-0x1FFF | EEPROM (ROM)    | User (unused by the monitor)        |
 | 0x2000-0x277F | SRAM            | User RAM                            |
 | 0x2780-0x27FF | SRAM            | Monitor variables and stack         |
-| 0x2800-0xFFFF | SRAM / expansion| User / expansion                    |
+| 0x2800-0x9FFF | SRAM            | User RAM                            |
+| 0xA000-0xFFFF | Expansion       | Expansion                           |
 
 Monitor bootstrap values:
 - Stack Pointer initial value: `0x27B0`.
 - Monitor variables reside in `0x27C8`-`0x27E6` (see equates below).
 - Entry point: `START` at `0x0069`.
+- Write EEPROM Routine: `0x9F00`-`0x9F0E`.
 
 ## Monitor RAM variables / equates
 
@@ -42,7 +44,7 @@ Monitor bootstrap values:
 | BYTE1   | 0x27CE  | Breakpoint 1 saved byte              |
 | BYTE2   | 0x27CF  | Breakpoint 2 saved byte              |
 | BUFDI   | 0x27D0  | Display buffer (6 bytes)             |
-| BUFKEY   | 0x27D6  | Keyboard buffer                      |
+| BUFKEY  | 0x27D6  | Keyboard buffer                      |
 | CNT     | 0x27D8  | Digit counter                        |
 | LVL     | 0x27D9  | Software level (command state)       |
 | CMD     | 0x27DA  | Command in execution                 |
@@ -54,6 +56,7 @@ Monitor bootstrap values:
 | ADDR    | 0x27E0  | Address digits (4 bytes)             |
 | DATA    | 0x27E4  | Data digits (2 bytes)                |
 | PORT    | 0x27E6  | I/O port address                     |
+| WREER   | 0x9F00  | EEPROM Write routine                 |
 
 Command equates: `IN=6`, `OUT=7`, `XRGL=8`, `SUB=9`, `XRG=0x0A`, `INS=0x0B`,
 `DSP=0x0C`, `INC=0x0D`, `DEC=0x0E`, `EXEC=0x0F`.
@@ -70,7 +73,7 @@ displacement), `TBMSG=0x0040` (register messages), `TBKEY=0x004C`
 | 0x10-0x1F     | Display scan / keyboard | Digit/column select                 |
 | 0x20-0x2F     | Keyboard read           | Matrix keyboard read                |
 | 0x30-0x5F     | Free for expansion      | unused                              |
-| 0x60-0x6F     | USART 82C51             | used by the monitor for USB auto-load (CHK_LOAD/LOAD_USB) |
+| 0x60-0x6F     | USART 82C51             | used by the monitor for USB auto-load (CHKLD/LDUSB) |
 | 0x70-0x7F     | PPI 82C55               | used by the EPROM writer (GEP32)                          |
 
 ## Subroutine catalog
@@ -116,7 +119,8 @@ listed when a caller can observe a meaningful result from the routine itself.
 | SETSG | 0x06F1 | Converts a raw matrix sample and column number using `TBKEY`. | A = raw sample; C = column 1 or 2. | A = key code or `0xFF`. | AF, HL | Z, C |
 | GETKEY | 0x070A | Waits for a release, then waits for a valid pressed key while scanning displays. | keyboard matrix and `BUFDI`. | A = converted key. | AF, BC, DE, HL | varies |
 | TIME | 0x071F | Provides an approximately 100 ms delay while keeping the display scanned. | `BUFDI`. | none. | BC (preserved on return) | preserved |
-| WRIT | 0x0800 | Programs 1 KiB from SRAM `0x2000` to a 2732A through the PPI. | DE = EPROM base address; SRAM buffer. | Does not return; jumps to monitor. | all | all |
+| WRIT | 0x0800 | Programs 1 KiB from SRAM `0x2000` to a 2732A through the GEP32A. | DE = EPROM base address; SRAM buffer. | Does not return; jumps to monitor. | all | all |
 | DELAYE | 0x0860 | Provides the EPROM write-cycle delay. | none | none. | BC (preserved on return) | preserved |
-| READ | 0x086D | Reads 1 KiB from a 2732A through the PPI into SRAM `0x2000`. | DE = EPROM base address. | Does not return; jumps to monitor. | all | all |
+| READ | 0x086D | Reads 1 KiB from a 2732A through the GEP32A into SRAM `0x2000`. | DE = EPROM base address. | Does not return; jumps to monitor. | all | all |
 | DELAY2 | 0x08B0 | Provides the EPROM read-cycle delay. | none | none. | AF | Z |
+| WRITEE | 0x092F | Writes a byte to EEPROM user area (`0x1000`-`0x1FFF`). Rejects addresses outside this range. The write routine stub is copied to RAM (`0x9F00`) before execution so no instruction fetches occur from EEPROM while it is busy with the internal write cycle. | A = data byte, HL = destination address (`0x1000`-`0x1FFF`) | CY=0 success, CY=1 rejected; memory written on success | AF, BC, DE, HL (preserved on return) | CY |

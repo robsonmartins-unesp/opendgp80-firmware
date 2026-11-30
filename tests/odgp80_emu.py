@@ -98,6 +98,12 @@ ADDR_WRIT: int = 0x0800
 ADDR_DELAYE: int = 0x0860
 ADDR_READ: int = 0x086D
 ADDR_DELAY2: int = 0x08B0
+ADDR_WRITEE: int = 0x092F
+ADDR_WEREJ: int = 0x0964
+ADDR_WEREJ_RET: int = 0x0969
+ADDR_WREER: int = 0x9F00
+ADDR_WREER_AFTER_WRITE: int = 0x9F01
+ADDR_WREER_RET: int = 0x9F06
 
 # USB load routine addresses (src/odgp80.asm).
 ADDR_CHK_LOAD: int = 0x08B6

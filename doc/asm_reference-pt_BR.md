@@ -27,12 +27,14 @@ Organização dos fontes:
 | 0x1000-0x1FFF | EEPROM (ROM)    | Usuário (não usado pelo monitor)    |
 | 0x2000-0x277F | SRAM            | RAM do usuário                      |
 | 0x2780-0x27FF | SRAM            | Variáveis e pilha do Monitor        |
-| 0x2800-0xFFFF | SRAM / expansão | Usuário / expansão                  |
+| 0x2800-0x9FFF | SRAM            | RAM do usuário                      |
+| 0xA000-0xFFFF | Expansão        | Expansão                            |
 
 Valores bootstrap do monitor:
 - Valor inicial do Ponteiro de Pilha: `0x27B0`.
 - Variáveis do monitor residem em `0x27C8`-`0x27E6` (veja os equates abaixo).
 - Ponto de entrada: `START` em `0x0069`.
+- Rotina de gravação na EEPROM: `0x9F00`-`0x9F0E`.
 
 ## Variáveis de RAM do monitor / equates
 
@@ -44,7 +46,7 @@ Valores bootstrap do monitor:
 | BYTE1   | 0x27CE   | Byte salvo do BP 1                   |
 | BYTE2   | 0x27CF   | Byte salvo do BP 2                   |
 | BUFDI   | 0x27D0   | Buffer de display (6 bytes)          |
-| BUFKEY   | 0x27D6   | Buffer de teclado                    |
+| BUFKEY  | 0x27D6   | Buffer de teclado                    |
 | CNT     | 0x27D8   | Contador de dígitos                  |
 | LVL     | 0x27D9   | Nível de software (estado do comando)|
 | CMD     | 0x27DA   | Comando em execução                  |
@@ -56,6 +58,7 @@ Valores bootstrap do monitor:
 | ADDR    | 0x27E0   | Dígitos do endereço (4 bytes)        |
 | DATA    | 0x27E4   | Dígitos do dado (2 bytes)            |
 | PORT    | 0x27E6   | Endereço da porta de I/O             |
+| WREER   | 0x9F00   | Rotina de escrita na EEPROM          |
 
 Equates de comando: `IN=6`, `OUT=7`, `XRGL=8`, `SUB=9`, `XRG=0x0A`, `INS=0x0B`,
 `DSP=0x0C`, `INC=0x0D`, `DEC=0x0E`, `EXEC=0x0F`.
@@ -72,7 +75,7 @@ registro), `TBMSG=0x0040` (mensagens de registro), `TBKEY=0x004C`
 | 0x10-0x1F     | Varredura do display / teclado | Seleção de dígito/coluna      |
 | 0x20-0x2F     | Leitura do teclado      | Leitura da matriz do teclado         |
 | 0x30-0x5F     | Livre para expansão     | não usado                            |
-| 0x60-0x6F     | USART 82C51             | usado pelo monitor para carga automática USB (CHK_LOAD/LOAD_USB) |
+| 0x60-0x6F     | USART 82C51             | usado pelo monitor para carga automática USB (CHKLD/LDUSB) |
 | 0x70-0x7F     | PPI 82C55               | usado pelo gravador EPROM (GEP32)                                |
 
 ## Catálogo de sub-rotinas
@@ -118,14 +121,11 @@ só são listadas quando representam um resultado relevante para o chamador.
 | SETSG | 0x06F1 | Converte amostra bruta e coluna via `TBKEY`. | A = amostra bruta; C = coluna 1 ou 2. | A = código da tecla ou `0xFF`. | AF, HL | Z, C |
 | GETKEY | 0x070A | Aguarda liberação e depois uma tecla válida, mantendo o display em varredura. | matriz do teclado e `BUFDI`. | A = tecla convertida. | AF, BC, DE, HL | varia |
 | TIME | 0x071F | Produz atraso aproximado de 100 ms mantendo o display em varredura. | `BUFDI`. | nenhum. | BC (preservado no retorno) | preservadas |
-| WRIT | 0x0800 | Grava 1 KiB da SRAM `0x2000` em uma 2732A pelo PPI. | DE = endereço base da EPROM; buffer SRAM. | Não retorna; salta ao monitor. | todos | todas |
+| WRIT | 0x0800 | Grava 1 KiB da SRAM `0x2000` em uma 2732A pela GEP32A. | DE = endereço base da EPROM; buffer SRAM. | Não retorna; salta ao monitor. | todos | todas |
 | DELAYE | 0x0860 | Produz o atraso do ciclo de escrita da EPROM. | nenhum | nenhum. | BC (preservado no retorno) | preservadas |
-| READ | 0x086D | Lê 1 KiB de uma 2732A pelo PPI para a SRAM `0x2000`. | DE = endereço base da EPROM. | Não retorna; salta ao monitor. | todos | todas |
+| READ | 0x086D | Lê 1 KiB de uma 2732A pela GEP32A para a SRAM `0x2000`. | DE = endereço base da EPROM. | Não retorna; salta ao monitor. | todos | todas |
 | DELAY2 | 0x08B0 | Produz o atraso do ciclo de leitura da EPROM. | nenhum | nenhum. | AF | Z |
-| WRIT   | WRIT    | 0x0800   | DE = end. inicial da EPROM          | nenhum (volta ao monitor)  | todos                     | todas          |
-| READ   | READ    | 0x086D   | DE = end. inicial da EPROM          | nenhum (volta ao monitor)  | todos                     | todas          |
-| DELAYE | DELAYE  | 0x0860   | nenhum                              | nenhum (atraso escrita)    | BC                        | nenhuma        |
-| DELAY2 | DELAY2  | 0x08B0   | nenhum                              | nenhum (atraso leitura)    | AF                        | nenhuma        |
+| WRITEE | 0x092F | Escreve um byte na EEPROM na área do usuário (`0x1000`-`0x1FFF`). Rejeita endereços fora dessa faixa. O stub da rotina de gravação é copiado para a RAM (`0x9F00`) antes da execução, de modo que nenhuma busca de instrução ocorra da EEPROM enquanto ela está ocupada com o ciclo interno de gravação. | A = byte de dado, HL = endereço de destino (`0x1000`-`0x1FFF`) | CY=0 sucesso, CY=1 rejeitado; memória gravada em caso de sucesso | AF, BC, DE, HL (preservados no retorno) | CY |
 
 O despacho por nível de comando (`LVL0`-`LVL5`) fica em `0x01E2`-`0x05A4` e a
 decodificação de teclado (`KEY0`-`KEY8`) em `0x015B`-`0x01C7`.
